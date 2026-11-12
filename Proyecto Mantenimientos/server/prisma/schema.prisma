@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Cliente {
+  id        Int      @id @default(autoincrement())
+  nombre    String
+  telefono  String?
+  email     String?
+  notas     String?
+  createdAt DateTime @default(now())
+  equipos   Equipo[]
+  tickets   Ticket[]
+}
+
+model Equipo {
+  id          Int      @id @default(autoincrement())
+  numeroSerie String   @unique
+  marca       String
+  modelo      String
+  tipo        String   @default("Laptop")
+  notas       String?
+  clienteId   Int?
+  cliente     Cliente? @relation(fields: [clienteId], references: [id])
+  createdAt   DateTime @default(now())
+  tickets     Ticket[]
+}
+
+model Ticket {
+  id                Int      @id @default(autoincrement())
+  numero            String   @unique
+  equipoId          Int
+  equipo            Equipo   @relation(fields: [equipoId], references: [id])
+  clienteId         Int?
+  cliente           Cliente? @relation(fields: [clienteId], references: [id])
+  estado            String   @default("RECIBIDO")
+  prioridad         String   @default("NORMAL")
+  problemaReportado String
+  diagnostico       String?
+  tipoFalla         String?
+  solucion          String?
+  accesorios        String?
+  checklist         String?
+  costoManoObra     Float    @default(0)
+  costoDiagnostico  Float    @default(0)
+  garantiaDias      Int      @default(0)
+  tecnico           String?
+  terceroId         Int?
+  tercero           Tercero? @relation(fields: [terceroId], references: [id])
+  enviadoA          String?
+  fechaEnvio        DateTime?
+  fechaRetorno      DateTime?
+  fechaIngreso      DateTime @default(now())
+  fechaPromesa      DateTime?
+  fechaEntrega      DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  eventos           TicketEvento[]
+  repuestos         RepuestoUsado[]
+
+  @@index([estado])
+  @@index([equipoId])
+}
+
+model TicketEvento {
+  id        Int      @id @default(autoincrement())
+  ticketId  Int
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  tipo      String   @default("NOTA")
+  estado    String?
+  nota      String?
+  usuario   String?  @default("sistema")
+  createdAt DateTime @default(now())
+
+  @@index([ticketId])
+}
+
+model RepuestoUsado {
+  id            Int    @id @default(autoincrement())
+  ticketId      Int
+  ticket        Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  descripcion   String
+  cantidad      Int    @default(1)
+  costoUnitario Float  @default(0)
+}
+
+model Tercero {
+  id       Int      @id @default(autoincrement())
+  nombre   String
+  contacto String?
+  telefono String?
+  notas    String?
+  tickets  Ticket[]
+}

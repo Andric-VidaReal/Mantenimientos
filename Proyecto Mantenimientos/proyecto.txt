@@ -1,0 +1,19 @@
+proyecto
+
+hacer un sistema de registros y blablá de los mantenimientos que se van haciendo, que incluya
+numero de serie, fallas, el problema que dice que tenia el usuario, luego el problema encontrado
+la solución y asi
+
+Ideas:
+- Un dashoboard
+- exporte e importe de data
+- Tiempos
+- Tickets 
+- Buscar como coorelacionarlo mas fácilmente
+
+
+No me cuadra, si quiere que sea independiente, o debo conectar algo?, aun asi lo hare utilizable
+de cualquier forma
+
+Al parecer quieren que use, TS, Node Js y React (Nunca he usado react, pero no creo que sea mas
+difícil que Angular, en lo que soy experto)
