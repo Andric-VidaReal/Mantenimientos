@@ -951,8 +951,142 @@ label {
   margin-top: 2px;
 }
 
-/* ---------- Traslados a externos ---------- */
+/* ---------- Línea de avance ---------- */
 
+.progreso {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.progreso-hint {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin: 0 0 2px;
+}
+
+.progreso-linea {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 6px 0 2px;
+  min-width: 520px;
+}
+
+.paso {
+  flex: 1;
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.paso-boton {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  width: 100%;
+  max-width: 120px;
+}
+
+.paso-boton:disabled {
+  cursor: default;
+}
+
+.paso-punto {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  background: #f2f4f7;
+  color: #98a2b3;
+  border: 2px solid #e4e7ee;
+  transition: all 0.15s ease;
+  position: relative;
+  z-index: 1;
+}
+
+.paso-boton:hover:not(:disabled) .paso-punto {
+  border-color: #a5b4fc;
+  color: var(--accent);
+}
+
+.paso.hecho .paso-punto {
+  background: #12b76a;
+  border-color: #12b76a;
+  color: #fff;
+}
+
+.paso.actual .paso-punto {
+  background: #eef2ff;
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.16);
+}
+
+.paso.rama .paso-punto {
+  background: #fffaeb;
+  border-color: #f79009;
+  color: #b54708;
+  box-shadow: 0 0 0 4px rgba(247, 144, 9, 0.14);
+}
+
+.paso-label {
+  font-size: 11.5px;
+  line-height: 1.2;
+  color: var(--muted);
+  text-align: center;
+}
+
+.paso.hecho .paso-label,
+.paso.actual .paso-label {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.paso-fecha {
+  font-size: 10.5px;
+  color: #98a2b3;
+}
+
+.paso-linea {
+  position: absolute;
+  top: 21px;
+  left: calc(50% + 17px);
+  width: calc(100% - 34px);
+  height: 2px;
+  background: #e4e7ee;
+}
+
+.paso-linea.hecho {
+  background: #12b76a;
+}
+
+.progreso-aviso {
+  margin-top: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #b54708;
+}
+
+.progreso-alternos {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #f1f3f7;
+}
+
+/* ---------- Traslados a externos ---------- */
 .panel h3 {
   font-size: 14.5px;
   margin: 0;

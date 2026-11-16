@@ -3,9 +3,9 @@ import { Link, useParams } from 'react-router-dom'
 import { api, fecha, fechaHora, diasDesde, money } from '../api'
 import { useApi } from '../hooks'
 import EstadoBadge from '../components/EstadoBadge'
+import Progreso from '../components/Progreso'
 import {
   CHECKLIST_BASE,
-  ESTADOS_UI,
   MEDIOS_ENVIO,
   MOTIVOS_TRASLADO,
   OPCIONES_CHECKLIST,
@@ -26,8 +26,6 @@ export default function TicketDetalle() {
   const { id } = useParams()
   const { data, loading, error, reload } = useApi<any>(id ? `/tickets/${id}` : null)
   const [form, setForm] = useState<any>(null)
-  const [nuevoEstado, setNuevoEstado] = useState('')
-  const [notaEstado, setNotaEstado] = useState('')
   const [nota, setNota] = useState('')
   const [repuesto, setRepuesto] = useState({ descripcion: '', cantidad: '1', costoUnitario: '' })
   const [aviso, setAviso] = useState('')
@@ -83,7 +81,6 @@ export default function TicketDetalle() {
       fechaEntrega: data.fechaEntrega ? String(data.fechaEntrega).slice(0, 10) : '',
       checklist: Array.isArray(data.checklist) ? data.checklist : [],
     })
-    setNuevoEstado(data.estado)
   }, [data])
 
   function set(campo: string, valor: any) {
@@ -124,17 +121,12 @@ export default function TicketDetalle() {
     )
   }
 
-  async function cambiarEstado() {
-    if (!nuevoEstado || nuevoEstado === data?.estado) return
-    const ok = await ejecutar(
-      () =>
-        api(`/tickets/${id}/estado`, {
-          method: 'POST',
-          body: JSON.stringify({ estado: nuevoEstado, nota: notaEstado }),
-        }),
+  async function marcarEstado(nuevo: string) {
+    if (!nuevo || nuevo === data?.estado) return
+    await ejecutar(
+      () => api(`/tickets/${id}/estado`, { method: 'POST', body: JSON.stringify({ estado: nuevo }) }),
       'Estado actualizado',
     )
-    if (ok) setNotaEstado('')
   }
 
   async function agregarNota() {
@@ -293,6 +285,10 @@ export default function TicketDetalle() {
 
       {aviso && <div className="toast">{aviso}</div>}
       {err && <div className="alert">{err}</div>}
+
+      <section className="panel">
+        <Progreso estado={data.estado} eventos={data.eventos} onSelect={marcarEstado} />
+      </section>
 
       <div className="detail-grid">
         <div className="stack-lg">
@@ -514,38 +510,6 @@ export default function TicketDetalle() {
         </div>
 
         <div className="stack-lg">
-          <section className="panel">
-            <h2>Estado</h2>
-            <p className="sub">
-              Actual: <EstadoBadge estado={data.estado} />
-            </p>
-            <div className="field">
-              <label>Cambiar a</label>
-              <select value={nuevoEstado} onChange={(e) => setNuevoEstado(e.target.value)}>
-                {ESTADOS_UI.map((e) => (
-                  <option key={e.value} value={e.value}>
-                    {e.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="field">
-              <label>Nota del cambio (opcional)</label>
-              <input
-                value={notaEstado}
-                onChange={(e) => setNotaEstado(e.target.value)}
-                placeholder="Ej. Cliente aprobó por teléfono"
-              />
-            </div>
-            <button
-              className="btn btn-primary w-full"
-              onClick={cambiarEstado}
-              disabled={nuevoEstado === data.estado}
-            >
-              Cambiar estado
-            </button>
-          </section>
-
           <section className="panel">
             <h2>Equipo y cliente</h2>
             <dl className="data-list">
