@@ -951,6 +951,50 @@ label {
   margin-top: 2px;
 }
 
+/* ---------- Traslados a externos ---------- */
+
+.panel h3 {
+  font-size: 14.5px;
+  margin: 0;
+}
+
+.traslado {
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 14px 16px;
+  margin-top: 10px;
+  background: #fcfcff;
+}
+
+.traslado .data-list {
+  grid-template-columns: minmax(120px, auto) 1fr;
+}
+
+.traslado details summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  padding: 3px 0;
+}
+
+.traslado-form {
+  border: 1px dashed #c7d2fe;
+  background: #f8f9ff;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 14px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0 12px;
+}
+
+.grid-3 .field {
+  margin-bottom: 8px;
+}
+
 .spread {
   display: flex;
   justify-content: space-between;
@@ -1062,6 +1106,10 @@ label {
   }
 
   .grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .grid-3 {
     grid-template-columns: 1fr;
   }
 

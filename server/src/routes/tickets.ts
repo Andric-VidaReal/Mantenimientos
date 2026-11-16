@@ -1,16 +1,16 @@
 import { Router } from 'express'
 import { prisma } from '../prisma.js'
 import { ESTADOS } from '../lib/estados.js'
-import { jsonParse, num, parseDate, serializeTicket } from '../lib/helpers.js'
+import { num, parseDate, serializeTicket } from '../lib/helpers.js'
 
 export const ticketsRouter = Router()
 
 const ticketInclude = {
   equipo: true,
   cliente: true,
-  tercero: true,
   repuestos: { orderBy: { id: 'asc' } },
   eventos: { orderBy: { createdAt: 'asc' } },
+  traslados: { orderBy: { fechaSalida: 'desc' }, include: { tercero: true } },
 } as const
 
 async function nextNumero(): Promise<string> {
@@ -183,7 +183,6 @@ ticketsRouter.patch('/:id', async (req, res) => {
     'solucion',
     'tecnico',
     'prioridad',
-    'enviadoA',
   ]) {
     if (b[field] !== undefined) data[field] = b[field] === '' ? null : String(b[field])
   }
@@ -191,7 +190,6 @@ ticketsRouter.patch('/:id', async (req, res) => {
   if (b.garantiaDias !== undefined) data.garantiaDias = Math.max(0, Math.trunc(num(b.garantiaDias)))
   if (b.costoManoObra !== undefined) data.costoManoObra = Math.max(0, num(b.costoManoObra))
   if (b.costoDiagnostico !== undefined) data.costoDiagnostico = Math.max(0, num(b.costoDiagnostico))
-  if (b.terceroId !== undefined) data.terceroId = b.terceroId ? Number(b.terceroId) : null
 
   if (b.accesorios !== undefined) {
     data.accesorios = JSON.stringify(Array.isArray(b.accesorios) ? b.accesorios : [])
@@ -200,7 +198,7 @@ ticketsRouter.patch('/:id', async (req, res) => {
     data.checklist = JSON.stringify(Array.isArray(b.checklist) ? b.checklist : [])
   }
 
-  for (const field of ['fechaPromesa', 'fechaEnvio', 'fechaRetorno', 'fechaEntrega']) {
+  for (const field of ['fechaPromesa', 'fechaEntrega']) {
     if (b[field] !== undefined) data[field] = parseDate(b[field])
   }
 
@@ -316,3 +314,140 @@ ticketsRouter.delete('/:id/repuestos/:repuestoId', async (req, res) => {
   const ticket = await prisma.ticket.findUnique({ where: { id: ticketId }, include: ticketInclude })
   res.json(serializeTicket(ticket))
 })
+
+/**
+ * POST /api/tickets/:id/traslados — registra la salida del equipo a un taller externo.
+ * Guarda cómo se envió y deja el ticket en estado EN_TERCERO.
+ */
+ticketsRouter.post('/:id/traslados', async (req, res) => {
+  const ticketId = Number(req.params.id)
+  const ticket = await prisma.ticket.findUnique({ where: { id: ticketId } })
+  if (!ticket) return res.status(404).json({ error: 'Ticket no encontrado' })
+
+  const b = req.body ?? {}
+  const nombreEscrito = String(b.nombreTercero ?? '').trim()
+  let terceroId = b.terceroId ? Number(b.terceroId) : null
+  let tercero = terceroId ? await prisma.tercero.findUnique({ where: { id: terceroId } }) : null
+
+  if (!tercero && nombreEscrito) {
+    tercero = await prisma.tercero.findFirst({ where: { nombre: nombreEscrito } })
+    if (!tercero) {
+      tercero = await prisma.tercero.create({
+        data: {
+          nombre: nombreEscrito,
+          contacto: b.contacto ? String(b.contacto) : null,
+          telefono: b.telefono ? String(b.telefono) : null,
+        },
+      })
+    }
+    terceroId = tercero.id
+  }
+  if (!tercero) {
+    return res.status(400).json({ error: 'Indica el taller o laboratorio externo' })
+  }
+
+  const fechaSalida = parseDate(b.fechaSalida) ?? new Date()
+  const motivo = b.motivo ? String(b.motivo) : 'Reparación externa'
+  const medioEnvio = b.medioEnvio ? String(b.medioEnvio) : 'En persona'
+  const guia = b.guia ? String(b.guia).trim() : null
+
+  await prisma.traslado.create({
+    data: {
+      ticketId,
+      terceroId,
+      nombreTercero: tercero.nombre,
+      contacto: b.contacto ? String(b.contacto) : tercero.contacto,
+      telefono: b.telefono ? String(b.telefono) : tercero.telefono,
+      motivo,
+      medioEnvio,
+      guia,
+      responsableEnvio: b.responsableEnvio ? String(b.responsableEnvio) : null,
+      receptor: b.receptor ? String(b.receptor) : null,
+      costoEnvio: Math.max(0, num(b.costoEnvio)),
+      fechaSalida,
+      fechaEstimadaRetorno: parseDate(b.fechaEstimadaRetorno),
+      checklistSalida: JSON.stringify(Array.isArray(b.checklistSalida) ? b.checklistSalida : []),
+      notas: b.notas ? String(b.notas) : null,
+    },
+  })
+
+  const detalle = [
+    `Enviado a ${tercero.nombre} (${motivo})`,
+    `medio: ${medioEnvio}`,
+    guia ? `guía: ${guia}` : null,
+    b.responsableEnvio ? `lo llevó: ${b.responsableEnvio}` : null,
+    b.receptor ? `recibió: ${b.receptor}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
+  const actualizado = await prisma.ticket.update({
+    where: { id: ticketId },
+    data: {
+      estado: 'EN_TERCERO',
+      eventos: {
+        create: {
+          tipo: 'TRASLADO',
+          estado: 'EN_TERCERO',
+          nota: detalle,
+          usuario: b.usuario ? String(b.usuario) : 'sistema',
+        },
+      },
+    },
+    include: ticketInclude,
+  })
+
+  res.status(201).json(serializeTicket(actualizado))
+})
+
+/**
+ * PATCH /api/tickets/:id/traslados/:trasladoId/retorno — registra cómo y cuándo regresó.
+ * Deja el ticket en EN_REPARACION para continuar el trabajo.
+ */
+ticketsRouter.patch('/:id/traslados/:trasladoId/retorno', async (req, res) => {
+  const ticketId = Number(req.params.id)
+  const trasladoId = Number(req.params.trasladoId)
+  const traslado = await prisma.traslado.findFirst({ where: { id: trasladoId, ticketId } })
+  if (!traslado) return res.status(404).json({ error: 'Traslado no encontrado' })
+
+  const b = req.body ?? {}
+  const fechaRetorno = parseDate(b.fechaRetorno) ?? new Date()
+
+  await prisma.traslado.update({
+    where: { id: trasladoId },
+    data: {
+      fechaRetorno,
+      recibidoPor: b.recibidoPor ? String(b.recibidoPor) : null,
+      notasRetorno: b.notasRetorno ? String(b.notasRetorno) : null,
+      checklistRetorno: JSON.stringify(Array.isArray(b.checklistRetorno) ? b.checklistRetorno : []),
+      ...(b.costoEnvio !== undefined ? { costoEnvio: Math.max(0, num(b.costoEnvio)) } : {}),
+    },
+  })
+
+  const nota = [
+    `Regresó de ${traslado.nombreTercero}`,
+    b.recibidoPor ? `recibido por: ${b.recibidoPor}` : null,
+    b.notasRetorno ? String(b.notasRetorno) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
+  const actualizado = await prisma.ticket.update({
+    where: { id: ticketId },
+    data: {
+      estado: 'EN_REPARACION',
+      eventos: {
+        create: {
+          tipo: 'TRASLADO',
+          estado: 'EN_REPARACION',
+          nota,
+          usuario: b.usuario ? String(b.usuario) : 'sistema',
+        },
+      },
+    },
+    include: ticketInclude,
+  })
+
+  res.json(serializeTicket(actualizado))
+})
+

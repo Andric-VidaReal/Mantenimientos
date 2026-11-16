@@ -52,3 +52,20 @@ export const TIPOS_FALLA = [
   'Software',
   'Otro',
 ]
+
+export const MOTIVOS_TRASLADO = [
+  'Reparación externa',
+  'Reparación de placa / microsoldadura',
+  'Diagnóstico especializado',
+  'Cambio de repuesto',
+  'Calibración / prueba de equipos',
+  'Otro',
+]
+
+export const MEDIOS_ENVIO = [
+  'En persona',
+  'Mensajería',
+  'Courier',
+  'Transporte propio',
+  'Otro',
+]

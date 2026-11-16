@@ -20,7 +20,13 @@ dataRouter.get('/export', async (_req, res) => {
     prisma.equipo.findMany({ orderBy: { id: 'asc' } }),
     prisma.ticket.findMany({
       orderBy: { id: 'asc' },
-      include: { equipo: true, cliente: true, tercero: true, repuestos: true, eventos: true },
+      include: {
+        equipo: true,
+        cliente: true,
+        repuestos: true,
+        eventos: true,
+        traslados: { orderBy: { fechaSalida: 'asc' }, include: { tercero: true } },
+      },
     }),
     prisma.tercero.findMany({ orderBy: { id: 'asc' } }),
   ])
@@ -175,7 +181,7 @@ dataRouter.post('/import', async (req, res) => {
       ? clientePorNombre.get(String(t.cliente.nombre)) ?? equipo.clienteId
       : t.clienteId ?? equipo.clienteId
 
-    await prisma.ticket.create({
+    const nuevoTicket = await prisma.ticket.create({
       data: {
         numero,
         equipoId: equipo.id,
@@ -187,7 +193,6 @@ dataRouter.post('/import', async (req, res) => {
         tipoFalla: t.tipoFalla ?? null,
         solucion: t.solucion ?? null,
         tecnico: t.tecnico ?? null,
-        enviadoA: t.enviadoA ?? null,
         accesorios: JSON.stringify(t.accesorios ?? []),
         checklist: JSON.stringify(t.checklist ?? []),
         costoManoObra: Number(t.costoManoObra ?? 0),
@@ -195,8 +200,6 @@ dataRouter.post('/import', async (req, res) => {
         garantiaDias: Number(t.garantiaDias ?? 0),
         fechaIngreso: parseDate(t.fechaIngreso) ?? new Date(),
         fechaPromesa: parseDate(t.fechaPromesa),
-        fechaEnvio: parseDate(t.fechaEnvio),
-        fechaRetorno: parseDate(t.fechaRetorno),
         fechaEntrega: parseDate(t.fechaEntrega),
         eventos: {
           create: {
@@ -207,6 +210,48 @@ dataRouter.post('/import', async (req, res) => {
         },
       },
     })
+
+    for (const tr of Array.isArray(t.traslados) ? t.traslados : []) {
+      const nombreTercero = String(tr.nombreTercero ?? tr.tercero?.nombre ?? '').trim()
+      let terceroId: number | null = null
+      if (nombreTercero) {
+        let tercero = await prisma.tercero.findFirst({ where: { nombre: nombreTercero } })
+        if (!tercero) {
+          tercero = await prisma.tercero.create({
+            data: {
+              nombre: nombreTercero,
+              contacto: tr.contacto ?? null,
+              telefono: tr.telefono ?? null,
+            },
+          })
+        }
+        terceroId = tercero.id
+      }
+      await prisma.traslado.create({
+        data: {
+          ticketId: nuevoTicket.id,
+          terceroId,
+          nombreTercero: nombreTercero || 'Externo',
+          contacto: tr.contacto ?? null,
+          telefono: tr.telefono ?? null,
+          motivo: tr.motivo || 'Reparación externa',
+          medioEnvio: tr.medioEnvio || 'En persona',
+          guia: tr.guia ?? null,
+          responsableEnvio: tr.responsableEnvio ?? null,
+          receptor: tr.receptor ?? null,
+          costoEnvio: Number(tr.costoEnvio ?? 0),
+          fechaSalida: parseDate(tr.fechaSalida) ?? new Date(),
+          fechaEstimadaRetorno: parseDate(tr.fechaEstimadaRetorno),
+          fechaRetorno: parseDate(tr.fechaRetorno),
+          checklistSalida: JSON.stringify(tr.checklistSalida ?? []),
+          checklistRetorno: JSON.stringify(tr.checklistRetorno ?? []),
+          recibidoPor: tr.recibidoPor ?? null,
+          notas: tr.notas ?? null,
+          notasRetorno: tr.notasRetorno ?? null,
+        },
+      })
+    }
+
     resumen.tickets++
   }
 

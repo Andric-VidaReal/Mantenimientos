@@ -50,11 +50,6 @@ model Ticket {
   costoDiagnostico  Float    @default(0)
   garantiaDias      Int      @default(0)
   tecnico           String?
-  terceroId         Int?
-  tercero           Tercero? @relation(fields: [terceroId], references: [id])
-  enviadoA          String?
-  fechaEnvio        DateTime?
-  fechaRetorno      DateTime?
   fechaIngreso      DateTime @default(now())
   fechaPromesa      DateTime?
   fechaEntrega      DateTime?
@@ -62,6 +57,7 @@ model Ticket {
   updatedAt         DateTime @updatedAt
   eventos           TicketEvento[]
   repuestos         RepuestoUsado[]
+  traslados         Traslado[]
 
   @@index([estado])
   @@index([equipoId])
@@ -90,10 +86,41 @@ model RepuestoUsado {
 }
 
 model Tercero {
-  id       Int      @id @default(autoincrement())
-  nombre   String
-  contacto String?
-  telefono String?
-  notas    String?
-  tickets  Ticket[]
+  id        Int        @id @default(autoincrement())
+  nombre    String
+  contacto  String?
+  telefono  String?
+  notas     String?
+  traslados Traslado[]
+}
+
+/// Envío del equipo a un taller o laboratorio externo.
+/// Cada traslado es un viaje: salida, datos del envío, retorno y estado al volver.
+model Traslado {
+  id                   Int      @id @default(autoincrement())
+  ticketId             Int
+  ticket               Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  terceroId            Int?
+  tercero              Tercero? @relation(fields: [terceroId], references: [id])
+  nombreTercero        String
+  contacto             String?
+  telefono             String?
+  motivo               String   @default("Reparación externa")
+  medioEnvio           String   @default("En persona")
+  guia                 String?
+  responsableEnvio     String?
+  receptor             String?
+  costoEnvio           Float    @default(0)
+  fechaSalida          DateTime @default(now())
+  fechaEstimadaRetorno DateTime?
+  fechaRetorno         DateTime?
+  checklistSalida      String?
+  checklistRetorno     String?
+  recibidoPor          String?
+  notas                String?
+  notasRetorno         String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([ticketId])
 }

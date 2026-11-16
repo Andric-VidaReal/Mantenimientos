@@ -48,6 +48,12 @@ function checklistBase(extra: Record<string, string> = {}) {
 
 const accesorios = ['Cargador', 'Funda', 'Batería extra', 'SIM', 'Tarjeta SD']
 
+const CHECKLIST_ITEMS = ['Pantalla', 'Teclado', 'Bisagras', 'Carcasa', 'Puertos / conectores', 'Enciende']
+
+function checklistEstado(extra: Record<string, string> = {}) {
+  return CHECKLIST_ITEMS.map((item) => ({ item, estado: extra[item] ?? 'Bueno' }))
+}
+
 async function main() {
   console.log('Limpiando datos anteriores...')
   await prisma.ticketEvento.deleteMany()
@@ -123,9 +129,6 @@ async function main() {
     manoObra?: number
     diagnosticoCosto?: number
     garantiaDias?: number
-    terceroId?: number
-    enviadoA?: string
-    diasEnvio?: number
     repuestos?: { descripcion: string; cantidad: number; costoUnitario: number }[]
     accesorios?: string[]
     checklistExtra?: Record<string, string>
@@ -221,7 +224,6 @@ async function main() {
       problema: 'La batería se infló y la carcasa inferior se levantó',
       diagnostico: 'Batería hinchada. Se envía a laboratorio para revisión del conector de carga.',
       tipoFalla: 'Batería', tecnico: 'Marta', manoObra: 30, garantiaDias: 30,
-      terceroId: terceroLab.id, enviadoA: terceroLab.nombre, diasEnvio: 5,
       repuestos: [{ descripcion: 'Batería MacBook Pro 13 A2338', cantidad: 1, costoUnitario: 65 }],
       accesorios: ['Cargador'], checklistExtra: { Carcasa: 'Malo' },
     },
@@ -293,9 +295,6 @@ async function main() {
         costoManoObra: t.manoObra ?? 0,
         costoDiagnostico: t.diagnosticoCosto ?? 0,
         garantiaDias: t.garantiaDias ?? 0,
-        terceroId: t.terceroId ?? null,
-        enviadoA: t.enviadoA ?? null,
-        fechaEnvio: t.diasEnvio ? diasAtras(t.diasEnvio) : null,
         fechaIngreso: ingreso,
         fechaPromesa: t.estado === 'ENTREGADO' ? entrega : sumarDias(ingreso, 7),
         fechaEntrega: t.estado === 'ENTREGADO' ? entrega : null,
@@ -361,6 +360,60 @@ async function main() {
         },
       })
     }
+  }
+
+  // Traslado activo: el ASUS ROG sigue en el laboratorio externo.
+  const enTercero = await prisma.ticket.findFirst({ where: { estado: 'EN_TERCERO' } })
+  if (enTercero) {
+    await prisma.traslado.create({
+      data: {
+        ticketId: enTercero.id,
+        terceroId: terceroLab.id,
+        nombreTercero: terceroLab.nombre,
+        contacto: terceroLab.contacto,
+        telefono: terceroLab.telefono,
+        motivo: 'Reparación de placa madre',
+        medioEnvio: 'Mensajería',
+        guia: 'GUIA-2026-118',
+        responsableEnvio: 'Recepción',
+        receptor: 'Ing. Ríos',
+        costoEnvio: 8,
+        fechaSalida: diasAtras(5),
+        fechaEstimadaRetorno: new Date(Date.now() + 4 * DIA),
+        checklistSalida: JSON.stringify(checklistEstado({ Carcasa: 'Regular' })),
+        notas: 'Se envía con el diagnóstico impreso y el cargador.',
+      },
+    })
+  }
+
+  // Traslado ya cerrado: la MacBook Air fue y volvió del servicio técnico.
+  const cerrado = await prisma.ticket.findFirst({ where: { numero: 'T-2026-0004' } })
+  const servicioCentral = await prisma.tercero.findFirst({
+    where: { nombre: 'Servicio Técnico Central' },
+  })
+  if (cerrado && servicioCentral) {
+    await prisma.traslado.create({
+      data: {
+        ticketId: cerrado.id,
+        terceroId: servicioCentral.id,
+        nombreTercero: servicioCentral.nombre,
+        contacto: servicioCentral.contacto,
+        telefono: servicioCentral.telefono,
+        motivo: 'Prueba de puertos de carga',
+        medioEnvio: 'En persona',
+        responsableEnvio: 'Marta',
+        receptor: 'Marta López',
+        costoEnvio: 0,
+        fechaSalida: diasAtras(80),
+        fechaEstimadaRetorno: diasAtras(74),
+        fechaRetorno: diasAtras(76),
+        checklistSalida: JSON.stringify(checklistEstado()),
+        checklistRetorno: JSON.stringify(checklistEstado({ Carcasa: 'Regular' })),
+        recibidoPor: 'Marta',
+        notas: 'Se llevó para probar los dos puertos USB-C con cargador original.',
+        notasRetorno: 'Puertos limpios y funcionales. Regresó sin golpes ni accesorios faltantes.',
+      },
+    })
   }
 
   const total = await prisma.ticket.count()

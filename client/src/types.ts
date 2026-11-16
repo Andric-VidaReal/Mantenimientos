@@ -53,6 +53,37 @@ export interface ChecklistItem {
   despues?: string
 }
 
+export interface ChecklistEstado {
+  item: string
+  estado?: string
+}
+
+export interface Traslado {
+  id: number
+  ticketId: number
+  terceroId?: number | null
+  tercero?: { id: number; nombre: string } | null
+  nombreTercero: string
+  contacto?: string | null
+  telefono?: string | null
+  motivo: string
+  medioEnvio: string
+  guia?: string | null
+  responsableEnvio?: string | null
+  receptor?: string | null
+  costoEnvio: number
+  fechaSalida: string
+  fechaEstimadaRetorno?: string | null
+  fechaRetorno?: string | null
+  checklistSalida: ChecklistEstado[]
+  checklistRetorno: ChecklistEstado[]
+  recibidoPor?: string | null
+  notas?: string | null
+  notasRetorno?: string | null
+  createdAt: string
+  updatedAt: string
+}
+
 export interface Ticket {
   id: number
   numero: string
@@ -74,11 +105,6 @@ export interface Ticket {
   total: number
   garantiaDias: number
   tecnico?: string | null
-  terceroId?: number | null
-  tercero?: { id: number; nombre: string } | null
-  enviadoA?: string | null
-  fechaEnvio?: string | null
-  fechaRetorno?: string | null
   fechaIngreso: string
   fechaPromesa?: string | null
   fechaEntrega?: string | null
@@ -86,4 +112,5 @@ export interface Ticket {
   updatedAt: string
   eventos?: Evento[]
   repuestos?: Repuesto[]
+  traslados: Traslado[]
 }

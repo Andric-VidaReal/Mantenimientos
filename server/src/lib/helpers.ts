@@ -18,6 +18,14 @@ export function jsonParse<T>(value: string | null | undefined, fallback: T): T {
   }
 }
 
+export function serializeTraslado(traslado: any) {
+  return {
+    ...traslado,
+    checklistSalida: jsonParse<unknown[]>(traslado.checklistSalida, []),
+    checklistRetorno: jsonParse<unknown[]>(traslado.checklistRetorno, []),
+  }
+}
+
 export function serializeTicket(ticket: any) {
   const repuestos = ticket.repuestos ?? []
   const totalRepuestos = repuestos.reduce(
@@ -28,6 +36,7 @@ export function serializeTicket(ticket: any) {
     ...ticket,
     accesorios: jsonParse<string[]>(ticket.accesorios, []),
     checklist: jsonParse<unknown[]>(ticket.checklist, []),
+    traslados: (ticket.traslados ?? []).map(serializeTraslado),
     totalRepuestos,
     total: (ticket.costoManoObra ?? 0) + (ticket.costoDiagnostico ?? 0) + totalRepuestos,
   }

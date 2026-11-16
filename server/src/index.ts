@@ -8,6 +8,7 @@ import { equiposRouter } from './routes/equipos.js'
 import { ticketsRouter } from './routes/tickets.js'
 import { dashboardRouter } from './routes/dashboard.js'
 import { dataRouter } from './routes/data.js'
+import { tercerosRouter } from './routes/terceros.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -19,6 +20,7 @@ app.get('/api/health', (_req, res) => res.json({ ok: true, fecha: new Date().toI
 app.use('/api/clientes', clientesRouter)
 app.use('/api/equipos', equiposRouter)
 app.use('/api/tickets', ticketsRouter)
+app.use('/api/terceros', tercerosRouter)
 app.use('/api/dashboard', dashboardRouter)
 app.use('/api', dataRouter)
 

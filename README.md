@@ -11,7 +11,11 @@ Funciona **local**: la base de datos es un archivo SQLite, sin servidores ni cue
 - **Checklist de recepción y salida** (cómo llegó / cómo se entrega) + accesorios entregados.
 - **Repuestos usados** con costo, mano de obra y costo de diagnóstico → total calculado.
 - **Bitácora (timeline)** de cada cambio de estado y notas.
-- **Envío a terceros** (taller, fechas de envío y retorno).
+- **Traslados a externos**: cada envío a un taller o laboratorio queda como un movimiento con
+  motivo, cómo se envió (en persona, mensajería, courier), quién lo llevó, quién lo recibió,
+  número de guía, costo, fecha de salida, retorno estimado y real, checklist de cómo salió y
+  cómo regresó, y notas. El estado del ticket pasa a *En tercero* al enviar y a *En reparación*
+  al registrar el retorno. Se pueden registrar varios traslados por ticket.
 - **Panel** con tickets abiertos, listos, esperando repuesto, en tercero, ingresos del mes,
   promedio de reparación, equipos sin retirar y reincidentes.
 - **Búsqueda global** por ticket, serie, cliente, teléfono, marca, modelo, falla o solución.
@@ -72,8 +76,8 @@ server/prisma/dev.db    Base de datos SQLite (se crea sola)
 ```
 Cliente 1─N Equipo 1─N Ticket 1─N TicketEvento
                           ├─N RepuestoUsado
+                          ├─N Traslado N─1 Tercero
                           └─N (checklist y accesorios en JSON)
-Ticket N─1 Tercero
 ```
 
 El **equipo** guarda el número de serie único. Por eso un mismo equipo puede tener muchos
@@ -86,6 +90,8 @@ GET    /api/tickets?q=&estado=&page=      GET  /api/tickets/:id
 POST   /api/tickets                       PATCH /api/tickets/:id
 POST   /api/tickets/:id/estado            POST /api/tickets/:id/eventos
 POST   /api/tickets/:id/repuestos         DELETE /api/tickets/:id/repuestos/:id
+POST   /api/tickets/:id/traslados         PATCH /api/tickets/:id/traslados/:id/retorno
+GET    /api/terceros                      POST /api/terceros
 GET    /api/equipos?q=                    GET  /api/equipos/lookup?sn=
 GET    /api/clientes                      GET  /api/dashboard
 GET    /api/export                        GET  /api/export/tickets.csv
