@@ -21,11 +21,7 @@ export default function Dashboard() {
     { label: 'Tickets abiertos', value: t.abiertos, hint: `${t.tickets} en total`, to: '/tickets?estado=ABIERTO' },
     { label: 'Listos para entregar', value: t.listos, hint: 'Esperando al cliente', to: '/tickets?estado=LISTO' },
     { label: 'Esperando repuesto', value: t.esperandoRepuesto, hint: 'Bloqueados por compras', to: '/tickets?estado=ESPERANDO_REPUESTO' },
-    { label: 'En tercero', value: t.enTercero, hint: 'Fuera del taller', to: '/tickets?estado=EN_TERCERO' },
     { label: 'Ingresos del mes', value: money(t.ingresosMes), hint: 'Tickets entregados' },
-    { label: 'Promedio de reparación', value: `${t.promedioDias} días`, hint: 'Últimos 90 días' },
-    { label: 'Sin retirar +7 días', value: t.sinRetirar, hint: 'Dinero en el mostrador' },
-    { label: 'Valor en taller', value: money(t.valorEnTaller), hint: 'Tickets abiertos' },
   ]
 
   return (

@@ -29,6 +29,10 @@ npm run dev
 
 Abre **http://localhost:5173** (el frontend) — la API queda en http://localhost:4000.
 
+La base arranca **vacía**, lista para cargar datos reales. Si quieres ver el sistema con
+información de prueba, ejecuta `npm run db:seed` (eso borra lo que haya y carga 18 tickets de
+ejemplo).
+
 Si PowerShell bloquea `npm` (`npm.ps1 cannot be loaded`), ejecuta una vez:
 
 ```powershell
