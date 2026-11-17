@@ -1,10 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useApi } from '../hooks'
-import { money } from '../api'
-import EstadoBadge from '../components/EstadoBadge'
-import TicketTable from '../components/TicketTable'
-import { labelEstado } from '../constants'
-import type { Ticket } from '../types'
+import { fecha, money } from '../api'
+import ResultadoBadge from '../components/ResultadoBadge'
 
 export default function Dashboard() {
   const { data, loading, error } = useApi<any>('/dashboard')
@@ -14,14 +11,21 @@ export default function Dashboard() {
   if (!data) return null
 
   const t = data.totales
-  const maxEstado = Math.max(...data.porEstado.map((e: any) => e.cantidad), 1)
-  const maxIngreso = Math.max(...data.ingresosPorMes.map((m: any) => m.total), 1)
 
   const tarjetas = [
-    { label: 'Tickets abiertos', value: t.abiertos, hint: `${t.tickets} en total`, to: '/tickets?estado=ABIERTO' },
-    { label: 'Listos para entregar', value: t.listos, hint: 'Esperando al cliente', to: '/tickets?estado=LISTO' },
-    { label: 'Esperando repuesto', value: t.esperandoRepuesto, hint: 'Bloqueados por compras', to: '/tickets?estado=ESPERANDO_REPUESTO' },
-    { label: 'Ingresos del mes', value: money(t.ingresosMes), hint: 'Tickets entregados' },
+    {
+      label: 'Equipos registrados',
+      value: t.equipos,
+      hint: `${t.mantenimientos} mantenimientos en total`,
+      to: '/equipos',
+    },
+    {
+      label: 'En mantenimiento',
+      value: t.enProceso,
+      hint: `${t.sinSolucion} sin solución`,
+    },
+    { label: 'En externo', value: t.enExterno, hint: 'Fuera del taller ahora' },
+    { label: 'Costos del mes', value: money(t.costoMes), hint: `Acumulado ${money(t.costoTotal)}` },
   ]
 
   return (
@@ -29,10 +33,10 @@ export default function Dashboard() {
       <div className="page-head">
         <div>
           <h1>Panel</h1>
-          <p className="sub">Resumen del taller y del trabajo pendiente.</p>
+          <p className="sub">Resumen del mantenimiento de los equipos.</p>
         </div>
-        <Link to="/tickets/nuevo" className="btn btn-primary">
-          + Nuevo ticket
+        <Link to="/equipos?nuevo=1" className="btn btn-primary">
+          + Nuevo equipo
         </Link>
       </div>
 
@@ -57,112 +61,58 @@ export default function Dashboard() {
         })}
       </section>
 
-      <div className="two-col">
-        <section className="panel">
-          <div className="panel-head">
-            <h2>Ingresos por mes</h2>
-            <span className="muted small">Solo tickets entregados</span>
-          </div>
-          <div className="chart">
-            {data.ingresosPorMes.map((m: any) => (
-              <div className="chart-col" key={m.mes}>
-                <span className="chart-value">{m.total > 0 ? money(m.total) : ''}</span>
-                <div className="chart-bar" style={{ height: `${Math.max(3, (m.total / maxIngreso) * 100)}%` }} />
-                <span className="chart-label">{m.mes}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="panel">
-          <div className="panel-head">
-            <h2>Tickets por estado</h2>
-          </div>
-          <div className="bars">
-            {data.porEstado.map((e: any) => (
-              <Link className="bar-row" key={e.estado} to={`/tickets?estado=${e.estado}`}>
-                <span className="bar-label">{labelEstado(e.estado)}</span>
-                <span className="bar-track">
-                  <span
-                    className={`bar-fill bar-${e.estado}`}
-                    style={{ width: `${(e.cantidad / maxEstado) * 100}%` }}
-                  />
-                </span>
-                <span className="bar-count">{e.cantidad}</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      </div>
-
-      <div className="two-col">
-        <section className="panel">
-          <div className="panel-head">
-            <h2>Últimos tickets</h2>
-            <Link to="/tickets" className="small">
-              Ver todos
-            </Link>
-          </div>
-          <TicketTable items={data.recientes as Ticket[]} compact />
-        </section>
-
-        <div>
-          <section className="panel">
-            <div className="panel-head">
-              <h2>Equipos reincidentes</h2>
-              <span className="muted small">Más de un ingreso</span>
-            </div>
-            {data.reincidentes.length === 0 ? (
-              <div className="empty">Sin reincidencias por ahora.</div>
-            ) : (
-              <div className="stack">
-                {data.reincidentes.map((e: any) => (
-                  <Link to={`/tickets?q=${encodeURIComponent(e.numeroSerie)}`} className="list-row" key={e.equipoId}>
-                    <div>
-                      <div className="strong">
-                        {e.marca} {e.modelo}
-                      </div>
-                      <div className="muted small mono">{e.numeroSerie}</div>
-                    </div>
-                    <div className="right">
-                      <div className="strong">{e.ingresos} ingresos</div>
-                      <div className="muted small">
-                        {e.ultimoTicket} · <EstadoBadge estado={e.ultimoEstado} />
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </section>
-
-          <section className="panel">
-            <div className="panel-head">
-              <h2>Listos sin retirar</h2>
-            </div>
-            {data.sinRetirar.length === 0 ? (
-              <div className="empty">Ningún equipo lleva más de 7 días listo.</div>
-            ) : (
-              <div className="stack">
-                {data.sinRetirar.map((ticket: any) => (
-                  <Link to={`/tickets/${ticket.id}`} className="list-row" key={ticket.id}>
-                    <div>
-                      <div className="strong">{ticket.numero}</div>
-                      <div className="muted small">
-                        {ticket.equipo.marca} {ticket.equipo.modelo}
-                      </div>
-                    </div>
-                    <div className="right">
-                      <div className="strong">{ticket.diasListo} días</div>
-                      <div className="muted small">{ticket.cliente?.nombre ?? 'Sin cliente'}</div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </section>
+      <section className="panel">
+        <div className="panel-head">
+          <h2>Últimos mantenimientos</h2>
+          <Link to="/equipos" className="small">
+            Ver equipos
+          </Link>
         </div>
-      </div>
+
+        {!data.recientes?.length ? (
+          <div className="empty">
+            Todavía no hay mantenimientos registrados. Empieza registrando un equipo.
+          </div>
+        ) : (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Equipo</th>
+                  <th>Resultado</th>
+                  <th className="right">Costo</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.recientes.map((m: any) => (
+                  <tr key={m.id}>
+                    <td>
+                      <Link to={`/mantenimientos/${m.id}`} className="link-strong">
+                        {fecha(m.fecha)}
+                      </Link>
+                    </td>
+                    <td>
+                      <Link to={`/equipos/${m.equipoId}`} className="link-strong mono">
+                        {m.equipo?.numeroSerie}
+                      </Link>
+                      <div className="muted small">
+                        {[m.equipo?.tipo, m.equipo?.marca, m.equipo?.modelo]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </div>
+                    </td>
+                    <td>
+                      <ResultadoBadge resultado={m.resultado} />
+                    </td>
+                    <td className="right">{money(m.total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </>
   )
 }

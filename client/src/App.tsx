@@ -1,20 +1,19 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import Layout from './components/Layout'
 import Dashboard from './pages/Dashboard'
-import Tickets from './pages/Tickets'
-import NuevoTicket from './pages/NuevoTicket'
-import TicketDetalle from './pages/TicketDetalle'
 import Equipos from './pages/Equipos'
+import EquipoDetalle from './pages/EquipoDetalle'
+import MantenimientoDetalle from './pages/MantenimientoDetalle'
 
 export default function App() {
   return (
     <Layout>
       <Routes>
         <Route path="/" element={<Dashboard />} />
-        <Route path="/tickets" element={<Tickets />} />
-        <Route path="/tickets/nuevo" element={<NuevoTicket />} />
-        <Route path="/tickets/:id" element={<TicketDetalle />} />
         <Route path="/equipos" element={<Equipos />} />
+        <Route path="/equipos/:id" element={<EquipoDetalle />} />
+        <Route path="/mantenimientos/:id" element={<MantenimientoDetalle />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Layout>
   )

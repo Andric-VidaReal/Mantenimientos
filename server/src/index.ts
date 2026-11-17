@@ -3,12 +3,9 @@ import cors from 'cors'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { clientesRouter } from './routes/clientes.js'
 import { equiposRouter } from './routes/equipos.js'
-import { ticketsRouter } from './routes/tickets.js'
+import { mantenimientosRouter } from './routes/mantenimientos.js'
 import { dashboardRouter } from './routes/dashboard.js'
-import { dataRouter } from './routes/data.js'
-import { tercerosRouter } from './routes/terceros.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -17,12 +14,9 @@ app.use(cors())
 app.use(express.json({ limit: '20mb' }))
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, fecha: new Date().toISOString() }))
-app.use('/api/clientes', clientesRouter)
 app.use('/api/equipos', equiposRouter)
-app.use('/api/tickets', ticketsRouter)
-app.use('/api/terceros', tercerosRouter)
+app.use('/api/mantenimientos', mantenimientosRouter)
 app.use('/api/dashboard', dashboardRouter)
-app.use('/api', dataRouter)
 
 // En producción el mismo servidor entrega el frontend compilado (client/dist).
 const clientDist = path.resolve(__dirname, '../../client/dist')

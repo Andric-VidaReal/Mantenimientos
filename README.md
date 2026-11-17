@@ -1,25 +1,22 @@
-# Taller — Registro de Mantenimientos
+# Taller — Control de Mantenimientos
 
-Sistema para registrar el ingreso, diagnóstico, reparación y entrega de equipos en un taller.
+Sistema para llevar el control del mantenimiento de equipos **por número de serie**.
 Funciona **local**: la base de datos es un archivo SQLite, sin servidores ni cuentas en la nube.
 
-## Ya funciona
+## Qué hace
 
-- **Tickets** con número legible (`T-2026-0001`), estados, prioridad y técnico.
-- **Equipo como entidad propia** (número de serie único) → historial y reincidencias automáticas.
-- **Problema reportado por el usuario**, **problema encontrado (diagnóstico)** y **solución aplicada**, separados.
-- **Checklist de recepción y salida** (cómo llegó / cómo se entrega) + accesorios entregados.
-- **Repuestos usados** con costo, mano de obra y costo de diagnóstico → total calculado.
-- **Bitácora (timeline)** de cada cambio de estado y notas.
-- **Traslados a externos**: cada envío a un taller o laboratorio queda como un movimiento con
-  motivo, cómo se envió (en persona, mensajería, courier), quién lo llevó, quién lo recibió,
-  número de guía, costo, fecha de salida, retorno estimado y real, checklist de cómo salió y
-  cómo regresó, y notas. El estado del ticket pasa a *En tercero* al enviar y a *En reparación*
-  al registrar el retorno. Se pueden registrar varios traslados por ticket.
-- **Panel** con tickets abiertos, listos, esperando repuesto, en tercero, ingresos del mes,
-  promedio de reparación, equipos sin retirar y reincidentes.
-- **Búsqueda global** por ticket, serie, cliente, teléfono, marca, modelo, falla o solución.
-- **Exportar** todo a JSON (respaldo), **importar** ese JSON, y exportar **CSV** para Excel.
+- **Equipos por número de serie.** Solo la serie es obligatoria; además se indica qué es
+  (laptop, desktop, impresora, monitor…), marca y modelo.
+- **Historial por equipo.** Cada equipo acumula sus mantenimientos en el tiempo, con la fecha,
+  lo que se le hizo y el costo.
+- **Trabajo realizado y pendiente.** Queda registrado qué se le hizo y qué no se pudo hacer.
+- **Solución aplicada** y resultado: *En revisión*, *Resuelto* o *Sin solución*.
+- **Envío a externo.** Si el equipo sale del taller se marca dónde, cuándo salió, cuándo
+  regresó, cómo iba antes de enviarlo y cómo regresó.
+- **Costos.** Mano de obra, repuestos y envío; el total se calcula solo.
+- **Línea de avance.** Se marca el proceso con un clic: en revisión → enviado a externo → resultado.
+- **Panel** con equipos registrados, mantenimientos en curso, equipos fuera del taller y costos
+  del mes.
 
 ## Arrancar
 
@@ -29,9 +26,9 @@ npm run dev
 
 Abre **http://localhost:5173** (el frontend) — la API queda en http://localhost:4000.
 
-La base arranca **vacía**, lista para cargar datos reales. Si quieres ver el sistema con
-información de prueba, ejecuta `npm run db:seed` (eso borra lo que haya y carga 18 tickets de
-ejemplo).
+La base puede quedar **vacía**, lista para cargar equipos reales. Si quieres ver el sistema con
+información de prueba, ejecuta `npm run db:seed` (borra lo que haya y carga 5 equipos con sus
+mantenimientos de ejemplo). Para dejarla vacía otra vez, `npm run db:clear`.
 
 Si PowerShell bloquea `npm` (`npm.ps1 cannot be loaded`), ejecuta una vez:
 
@@ -47,6 +44,7 @@ o usa `npm.cmd` en lugar de `npm`.
 |---|---|
 | `npm run dev` | Levanta API + interfaz con recarga automática |
 | `npm run db:seed` | Borra y recarga los datos de ejemplo |
+| `npm run db:clear` | Borra todos los equipos y mantenimientos |
 | `npm run db:reset` | Borra la base, reaplica migraciones y siembra datos |
 | `npm run db:studio` | Abre Prisma Studio (ver/editar tablas en el navegador) |
 | `npm run build` | Compila servidor y frontend |
@@ -67,60 +65,45 @@ misma red con `http://IP-DE-ESTA-PC:4000` (Windows pedirá permitir Node en el f
 server/                 API (Express + TypeScript + Prisma)
   prisma/schema.prisma  Modelo de datos
   prisma/seed.ts        Datos de ejemplo
-  src/routes/           tickets, equipos, clientes, dashboard, export/import
+  src/routes/           equipos, mantenimientos, dashboard
 client/                 Interfaz (React + TypeScript + Vite)
-  src/pages/            Dashboard, Tickets, NuevoTicket, TicketDetalle, Equipos
+  src/pages/            Dashboard, Equipos, EquipoDetalle, MantenimientoDetalle
+  src/components/       Layout, Progreso, ResultadoBadge
   src/api.ts            Cliente HTTP, formato de moneda y fechas
-  src/constants.ts      Estados, tipos de falla, checklist, accesorios
+  src/constants.ts      Tipos de equipo y resultados
 server/prisma/dev.db    Base de datos SQLite (se crea sola)
 ```
 
 ## Modelo de datos
 
 ```
-Cliente 1─N Equipo 1─N Ticket 1─N TicketEvento
-                          ├─N RepuestoUsado
-                          ├─N Traslado N─1 Tercero
-                          └─N (checklist y accesorios en JSON)
+Equipo 1─N Mantenimiento
 ```
 
-El **equipo** guarda el número de serie único. Por eso un mismo equipo puede tener muchos
-tickets y el historial se arma solo: reincidencias, garantías y "¿ya lo habían traído?".
+El **equipo** guarda el número de serie único y su tipo. Cada **mantenimiento** guarda la fecha,
+el trabajo realizado, lo pendiente, la solución, el resultado, los datos del envío a externo y
+los costos. No hay tickets: el historial se arma solo por equipo.
 
 ## API (resumen)
 
 ```
-GET    /api/tickets?q=&estado=&page=      GET  /api/tickets/:id
-POST   /api/tickets                       PATCH /api/tickets/:id
-POST   /api/tickets/:id/estado            POST /api/tickets/:id/eventos
-POST   /api/tickets/:id/repuestos         DELETE /api/tickets/:id/repuestos/:id
-POST   /api/tickets/:id/traslados         PATCH /api/tickets/:id/traslados/:id/retorno
-GET    /api/terceros                      POST /api/terceros
-GET    /api/equipos?q=                    GET  /api/equipos/lookup?sn=
-GET    /api/clientes                      GET  /api/dashboard
-GET    /api/export                        GET  /api/export/tickets.csv
-POST   /api/import
+GET    /api/equipos?q=                  POST   /api/equipos
+GET    /api/equipos/:id                 PATCH  /api/equipos/:id
+POST   /api/equipos/:id/mantenimientos
+GET    /api/mantenimientos/:id          PATCH  /api/mantenimientos/:id
+POST   /api/mantenimientos/:id/resultado
+DELETE /api/mantenimientos/:id
+GET    /api/dashboard
 ```
 
-## Respaldos
+## Copia de seguridad
 
-- **Copia de seguridad completa:** botón/endpoint `/api/export` → archivo JSON con todo.
-- **Copia física:** cerrar la app y copiar `server/prisma/dev.db`.
-- **Importar:** `/api/import` con el JSON exportado (no duplica tickets ni equipos).
+Cerrar la app y copiar `server/prisma/dev.db`. Ese archivo contiene todo.
 
 ## Personalizar
 
 - **Moneda:** `client/src/api.ts` (función `money`).
 - **Nombre del taller:** `client/src/components/Layout.tsx`.
-- **Estados, tipos de falla, checklist y accesorios:** `client/src/constants.ts` y
-  `server/src/lib/estados.ts` (mantener ambos alineados).
+- **Tipos de equipo y resultados:** `client/src/constants.ts` y
+  `server/src/lib/resultados.ts` (mantener ambos alineados).
 - **Puerto de la API:** `server/.env` (`PORT`).
-
-## Siguientes pasos sugeridos
-
-1. **Adjuntos/fotos** (antes y después) — la evidencia visual evita discusiones.
-2. **Comprobante en PDF** para el cliente (con garantía y checklist de salida).
-3. **Etiqueta con QR** por ticket para pegar al equipo.
-4. **Usuarios y roles** (recepción / técnico / administrador) si lo usan varias personas.
-5. **Importador de Excel** para los registros viejos.
-6. Si algún día son varias PCs a la vez: migrar de SQLite a PostgreSQL (Prisma lo facilita).

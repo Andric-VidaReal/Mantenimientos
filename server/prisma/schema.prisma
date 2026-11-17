@@ -7,120 +7,49 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Cliente {
-  id        Int      @id @default(autoincrement())
-  nombre    String
-  telefono  String?
-  email     String?
-  notas     String?
-  createdAt DateTime @default(now())
-  equipos   Equipo[]
-  tickets   Ticket[]
-}
-
+/// Equipo identificado por su número de serie. Es la ficha principal del sistema.
 model Equipo {
-  id          Int      @id @default(autoincrement())
-  numeroSerie String   @unique
-  marca       String
-  modelo      String
-  tipo        String   @default("Laptop")
-  notas       String?
-  clienteId   Int?
-  cliente     Cliente? @relation(fields: [clienteId], references: [id])
-  createdAt   DateTime @default(now())
-  tickets     Ticket[]
+  id             Int             @id @default(autoincrement())
+  numeroSerie    String          @unique
+  tipo           String          @default("Laptop")
+  marca          String?
+  modelo         String?
+  notas          String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  mantenimientos Mantenimiento[]
 }
 
-model Ticket {
-  id                Int      @id @default(autoincrement())
-  numero            String   @unique
-  equipoId          Int
-  equipo            Equipo   @relation(fields: [equipoId], references: [id])
-  clienteId         Int?
-  cliente           Cliente? @relation(fields: [clienteId], references: [id])
-  estado            String   @default("RECIBIDO")
-  prioridad         String   @default("NORMAL")
-  problemaReportado String
-  diagnostico       String?
-  tipoFalla         String?
-  solucion          String?
-  accesorios        String?
-  checklist         String?
-  costoManoObra     Float    @default(0)
-  costoDiagnostico  Float    @default(0)
-  garantiaDias      Int      @default(0)
-  tecnico           String?
-  fechaIngreso      DateTime @default(now())
-  fechaPromesa      DateTime?
-  fechaEntrega      DateTime?
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
-  eventos           TicketEvento[]
-  repuestos         RepuestoUsado[]
-  traslados         Traslado[]
+/// Una intervención sobre el equipo. El equipo acumula su historial aquí.
+model Mantenimiento {
+  id               Int       @id @default(autoincrement())
+  equipoId         Int
+  equipo           Equipo    @relation(fields: [equipoId], references: [id], onDelete: Cascade)
+  fecha            DateTime  @default(now())
 
-  @@index([estado])
+  /// Qué se le hizo y qué quedó pendiente.
+  trabajoRealizado String?
+  pendiente        String?
+  solucion         String?
+
+  /// EN_PROCESO | RESUELTO | SIN_SOLUCION
+  resultado        String    @default("EN_PROCESO")
+
+  /// Envío a un taller o laboratorio externo.
+  enviadoA         String?
+  fechaEnvio       DateTime?
+  fechaRetorno     DateTime?
+  condicionAntes   String?
+  condicionDespues String?
+
+  costoManoObra    Float     @default(0)
+  costoRepuestos   Float     @default(0)
+  costoEnvio       Float     @default(0)
+
+  notas            String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
   @@index([equipoId])
-}
-
-model TicketEvento {
-  id        Int      @id @default(autoincrement())
-  ticketId  Int
-  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
-  tipo      String   @default("NOTA")
-  estado    String?
-  nota      String?
-  usuario   String?  @default("sistema")
-  createdAt DateTime @default(now())
-
-  @@index([ticketId])
-}
-
-model RepuestoUsado {
-  id            Int    @id @default(autoincrement())
-  ticketId      Int
-  ticket        Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
-  descripcion   String
-  cantidad      Int    @default(1)
-  costoUnitario Float  @default(0)
-}
-
-model Tercero {
-  id        Int        @id @default(autoincrement())
-  nombre    String
-  contacto  String?
-  telefono  String?
-  notas     String?
-  traslados Traslado[]
-}
-
-/// Envío del equipo a un taller o laboratorio externo.
-/// Cada traslado es un viaje: salida, datos del envío, retorno y estado al volver.
-model Traslado {
-  id                   Int      @id @default(autoincrement())
-  ticketId             Int
-  ticket               Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
-  terceroId            Int?
-  tercero              Tercero? @relation(fields: [terceroId], references: [id])
-  nombreTercero        String
-  contacto             String?
-  telefono             String?
-  motivo               String   @default("Reparación externa")
-  medioEnvio           String   @default("En persona")
-  guia                 String?
-  responsableEnvio     String?
-  receptor             String?
-  costoEnvio           Float    @default(0)
-  fechaSalida          DateTime @default(now())
-  fechaEstimadaRetorno DateTime?
-  fechaRetorno         DateTime?
-  checklistSalida      String?
-  checklistRetorno     String?
-  recibidoPor          String?
-  notas                String?
-  notasRetorno         String?
-  createdAt            DateTime @default(now())
-  updatedAt            DateTime @updatedAt
-
-  @@index([ticketId])
+  @@index([resultado])
 }

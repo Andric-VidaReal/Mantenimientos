@@ -9,35 +9,10 @@ export function num(value: unknown): number {
   return Number.isFinite(n) ? n : 0
 }
 
-export function jsonParse<T>(value: string | null | undefined, fallback: T): T {
-  if (!value) return fallback
-  try {
-    return JSON.parse(value) as T
-  } catch {
-    return fallback
-  }
-}
-
-export function serializeTraslado(traslado: any) {
-  return {
-    ...traslado,
-    checklistSalida: jsonParse<unknown[]>(traslado.checklistSalida, []),
-    checklistRetorno: jsonParse<unknown[]>(traslado.checklistRetorno, []),
-  }
-}
-
-export function serializeTicket(ticket: any) {
-  const repuestos = ticket.repuestos ?? []
-  const totalRepuestos = repuestos.reduce(
-    (sum: number, r: any) => sum + r.cantidad * r.costoUnitario,
-    0,
-  )
-  return {
-    ...ticket,
-    accesorios: jsonParse<string[]>(ticket.accesorios, []),
-    checklist: jsonParse<unknown[]>(ticket.checklist, []),
-    traslados: (ticket.traslados ?? []).map(serializeTraslado),
-    totalRepuestos,
-    total: (ticket.costoManoObra ?? 0) + (ticket.costoDiagnostico ?? 0) + totalRepuestos,
-  }
+export function serializeMantenimiento(mantenimiento: any) {
+  const total =
+    (mantenimiento.costoManoObra ?? 0) +
+    (mantenimiento.costoRepuestos ?? 0) +
+    (mantenimiento.costoEnvio ?? 0)
+  return { ...mantenimiento, total }
 }

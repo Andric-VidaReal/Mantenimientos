@@ -1,5 +1,6 @@
+import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate()
@@ -7,7 +8,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   function buscar(e: React.FormEvent) {
     e.preventDefault()
-    navigate(`/tickets?q=${encodeURIComponent(q.trim())}`)
+    const valor = q.trim()
+    navigate(valor ? `/equipos?q=${encodeURIComponent(valor)}` : '/equipos')
   }
 
   return (
@@ -25,8 +27,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <NavLink to="/" end>
             Panel
           </NavLink>
-          <NavLink to="/tickets">Tickets</NavLink>
-          <NavLink to="/tickets/nuevo">Nuevo ticket</NavLink>
           <NavLink to="/equipos">Equipos</NavLink>
         </nav>
 
@@ -41,7 +41,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Buscar número de serie, cliente, ticket, falla…"
+              placeholder="Buscar por número de serie, marca o modelo…"
               aria-label="Buscar"
             />
             <button type="submit" className="btn btn-ghost">
