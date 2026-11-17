@@ -17,3 +17,21 @@ export const RESULTADOS_UI: { value: string; label: string }[] = [
 export function labelResultado(resultado?: string | null) {
   return RESULTADOS_UI.find((r) => r.value === resultado)?.label ?? 'En revisión'
 }
+
+export const MOTIVOS_ENVIO = [
+  'Reparación de placa',
+  'Reparación de cabezal',
+  'Cambio de pantalla',
+  'Recuperación de datos',
+  'Servicio especializado',
+  'Repuesto no disponible',
+  'Otro',
+]
+
+export const MEDIOS_ENVIO = [
+  'En persona',
+  'Mensajería',
+  'Courier',
+  'Envío por paquetería',
+  'Otro',
+]

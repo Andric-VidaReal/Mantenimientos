@@ -10,16 +10,26 @@ export function datosMantenimiento(b: any) {
     'pendiente',
     'solucion',
     'enviadoA',
+    'motivoEnvio',
+    'medioEnvio',
+    'guia',
+    'responsableEnvio',
+    'receptor',
+    'recibidoPor',
     'condicionAntes',
     'condicionDespues',
+    'notasEnvio',
+    'notasRetorno',
     'notas',
   ]) {
-    if (b[field] !== undefined) data[field] = b[field] === '' ? null : String(b[field])
+    if (b[field] !== undefined) {
+      data[field] = b[field] === '' || b[field] === null ? null : String(b[field])
+    }
   }
 
   const fecha = parseDate(b.fecha)
   if (fecha) data.fecha = fecha
-  for (const field of ['fechaEnvio', 'fechaRetorno']) {
+  for (const field of ['fechaEnvio', 'fechaEstimadaRetorno', 'fechaRetorno']) {
     if (b[field] !== undefined) data[field] = parseDate(b[field])
   }
 

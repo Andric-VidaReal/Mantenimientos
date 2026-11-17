@@ -130,6 +130,7 @@ export default function EquipoDetalle() {
                         <div className="strong">{fecha(m.fecha)}</div>
                         <div className="muted small">
                           {m.enviadoA ? `Enviado a ${m.enviadoA}` : 'Trabajo en el taller'}
+                          {m.motivoEnvio ? ` · ${m.motivoEnvio}` : ''}
                           {m.fechaRetorno ? ` · regresó ${fecha(m.fechaRetorno)}` : ''}
                         </div>
                       </div>

@@ -4,6 +4,7 @@ import Dashboard from './pages/Dashboard'
 import Equipos from './pages/Equipos'
 import EquipoDetalle from './pages/EquipoDetalle'
 import MantenimientoDetalle from './pages/MantenimientoDetalle'
+import Externos from './pages/Externos'
 
 export default function App() {
   return (
@@ -13,6 +14,7 @@ export default function App() {
         <Route path="/equipos" element={<Equipos />} />
         <Route path="/equipos/:id" element={<EquipoDetalle />} />
         <Route path="/mantenimientos/:id" element={<MantenimientoDetalle />} />
+        <Route path="/externos" element={<Externos />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Layout>

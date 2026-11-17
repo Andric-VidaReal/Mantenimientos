@@ -23,8 +23,14 @@ export default function Dashboard() {
       label: 'En mantenimiento',
       value: t.enProceso,
       hint: `${t.sinSolucion} sin solución`,
+      to: '/equipos',
     },
-    { label: 'En externo', value: t.enExterno, hint: 'Fuera del taller ahora' },
+    {
+      label: 'En externo',
+      value: t.enExterno,
+      hint: 'Fuera del taller ahora',
+      to: '/externos?estado=fuera',
+    },
     { label: 'Costos del mes', value: money(t.costoMes), hint: `Acumulado ${money(t.costoTotal)}` },
   ]
 

@@ -35,12 +35,25 @@ model Mantenimiento {
   /// EN_PROCESO | RESUELTO | SIN_SOLUCION
   resultado        String    @default("EN_PROCESO")
 
+  /// Seguimiento del proceso (fechas que marcan el avance).
+  fechaRevision    DateTime?
+  fechaCierre      DateTime?
+
   /// Envío a un taller o laboratorio externo.
   enviadoA         String?
+  motivoEnvio      String?
+  medioEnvio       String?
+  guia             String?
+  responsableEnvio String?
+  receptor         String?
   fechaEnvio       DateTime?
+  fechaEstimadaRetorno DateTime?
   fechaRetorno     DateTime?
+  recibidoPor      String?
   condicionAntes   String?
   condicionDespues String?
+  notasEnvio       String?
+  notasRetorno     String?
 
   costoManoObra    Float     @default(0)
   costoRepuestos   Float     @default(0)

@@ -28,6 +28,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             Panel
           </NavLink>
           <NavLink to="/equipos">Equipos</NavLink>
+          <NavLink to="/externos">Externos</NavLink>
         </nav>
 
         <div className="sidebar-foot">

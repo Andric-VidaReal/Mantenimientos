@@ -1,9 +1,15 @@
+import { useRef } from 'react'
+import { diasDesde } from '../api'
+
 type Props = {
   fecha: string
+  fechaRevision?: string | null
+  fechaCierre?: string | null
   resultado: string
   enviado: boolean
   fuera: boolean
   fechaEnvio?: string | null
+  fechaRetorno?: string | null
   onRevision: () => void
   onEnviar: () => void
   onResultado: (resultado: string) => void
@@ -16,44 +22,91 @@ const corta = (value?: string | null) => {
 
 export default function Progreso({
   fecha,
+  fechaRevision,
+  fechaCierre,
   resultado,
   enviado,
   fuera,
   fechaEnvio,
+  fechaRetorno,
   onRevision,
   onEnviar,
   onResultado,
 }: Props) {
+  const chipsRef = useRef<HTMLDivElement>(null)
   const cerrado = resultado !== 'EN_PROCESO'
+  const sinSolucion = resultado === 'SIN_SOLUCION'
+  const revisado = Boolean(fechaRevision) || enviado || cerrado
+  const diasFuera = fuera ? diasDesde(fechaEnvio) : 0
+
+  function irAResultado() {
+    chipsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
 
   return (
     <div className="progreso">
-      <p className="progreso-hint">Haz clic en un paso para marcar el avance.</p>
+      <p className="progreso-hint">
+        Haz clic en un paso para marcar el avance. El envío a externo es opcional.
+      </p>
 
-      <ol className="progreso-linea progreso-dos">
-        <li className={`paso ${enviado || cerrado ? 'hecho' : 'actual'}`}>
-          <button type="button" className="paso-boton" onClick={onRevision}>
-            <span className="paso-punto">{enviado || cerrado ? '✓' : '1'}</span>
-            <span className="paso-label">En revisión</span>
+      <ol className="progreso-linea progreso-cuatro">
+        <li className="paso hecho">
+          <span className="paso-boton paso-estatico">
+            <span className="paso-punto">✓</span>
+            <span className="paso-label">Recibido</span>
             <span className="paso-fecha">{corta(fecha)}</span>
-          </button>
-          <span className={`paso-linea ${enviado ? 'hecho' : ''}`} />
+          </span>
+          <span className="paso-linea hecho" />
         </li>
 
-        <li className={`paso ${enviado ? (fuera ? 'actual rama' : 'hecho') : ''}`}>
+        <li className={`paso ${revisado ? 'hecho' : 'actual'}`}>
+          <button type="button" className="paso-boton" onClick={onRevision}>
+            <span className="paso-punto">{revisado ? '✓' : '2'}</span>
+            <span className="paso-label">En revisión</span>
+            <span className="paso-fecha">
+              {revisado ? corta(fechaRevision) || 'marcada' : 'clic para marcar'}
+            </span>
+          </button>
+          <span className={`paso-linea ${enviado || cerrado ? 'hecho' : ''}`} />
+        </li>
+
+        <li className={`paso ${enviado ? (fuera ? 'actual rama' : 'hecho') : 'pendiente'}`}>
           <button type="button" className="paso-boton" onClick={onEnviar}>
-            <span className="paso-punto">{enviado ? (fuera ? '→' : '✓') : '2'}</span>
+            <span className="paso-punto">{enviado ? (fuera ? '→' : '✓') : '3'}</span>
             <span className="paso-label">Enviado a externo</span>
             <span className="paso-fecha">
               {enviado ? corta(fechaEnvio) : 'opcional'}
             </span>
           </button>
+          <span className={`paso-linea ${cerrado ? 'hecho' : ''}`} />
+        </li>
+
+        <li className={`paso ${cerrado ? (sinSolucion ? 'hecho malo' : 'hecho') : 'pendiente'}`}>
+          <button type="button" className="paso-boton" onClick={irAResultado}>
+            <span className="paso-punto">{cerrado ? (sinSolucion ? '×' : '✓') : '4'}</span>
+            <span className="paso-label">Resultado</span>
+            <span className="paso-fecha">
+              {cerrado ? corta(fechaCierre) || 'cerrado' : 'pendiente'}
+            </span>
+          </button>
         </li>
       </ol>
 
-      {fuera && <p className="progreso-aviso">El equipo está fuera del taller.</p>}
+      {fuera && (
+        <p className="progreso-aviso">
+          El equipo está fuera del taller
+          {diasFuera > 0 ? ` desde hace ${diasFuera} día${diasFuera === 1 ? '' : 's'}` : ''}.
+        </p>
+      )}
 
-      <div className="progreso-alternos">
+      {enviado && !fuera && (
+        <p className="progreso-nota">
+          Enviado a {fechaRetorno ? 'externo y devuelto' : 'externo'}
+          {fechaRetorno ? ` el ${corta(fechaRetorno)}` : ''}.
+        </p>
+      )}
+
+      <div className="progreso-alternos" ref={chipsRef}>
         <span className="muted small">Resultado:</span>
         <button
           type="button"
@@ -69,6 +122,11 @@ export default function Progreso({
         >
           Sin solución
         </button>
+        {cerrado && (
+          <button type="button" className="chip chip-reabrir" onClick={() => onResultado('EN_PROCESO')}>
+            Reabrir
+          </button>
+        )}
       </div>
     </div>
   )

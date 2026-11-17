@@ -9,11 +9,22 @@ export interface Mantenimiento {
   pendiente?: string | null
   solucion?: string | null
   resultado: Resultado
+  fechaRevision?: string | null
+  fechaCierre?: string | null
   enviadoA?: string | null
+  motivoEnvio?: string | null
+  medioEnvio?: string | null
+  guia?: string | null
+  responsableEnvio?: string | null
+  receptor?: string | null
   fechaEnvio?: string | null
+  fechaEstimadaRetorno?: string | null
   fechaRetorno?: string | null
+  recibidoPor?: string | null
   condicionAntes?: string | null
   condicionDespues?: string | null
+  notasEnvio?: string | null
+  notasRetorno?: string | null
   costoManoObra: number
   costoRepuestos: number
   costoEnvio: number

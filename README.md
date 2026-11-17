@@ -11,10 +11,14 @@ Funciona **local**: la base de datos es un archivo SQLite, sin servidores ni cue
   lo que se le hizo y el costo.
 - **Trabajo realizado y pendiente.** Queda registrado qué se le hizo y qué no se pudo hacer.
 - **Solución aplicada** y resultado: *En revisión*, *Resuelto* o *Sin solución*.
-- **Envío a externo.** Si el equipo sale del taller se marca dónde, cuándo salió, cuándo
-  regresó, cómo iba antes de enviarlo y cómo regresó.
+- **Envío a externo.** Menú propio con destino (sugiere talleres usados antes), motivo, cómo se
+  envió, guía, quién lo llevó, quién lo recibe, fechas de salida/regreso estimado/regreso real,
+  cómo iba antes de enviarlo, cómo regresó, notas de envío y retorno, y costo.
+- **Página Externos.** Lista de equipos enviados, con filtros *Fuera del taller*, *Retornados* y
+  *Todos*, días transcurridos y estado.
 - **Costos.** Mano de obra, repuestos y envío; el total se calcula solo.
-- **Línea de avance.** Se marca el proceso con un clic: en revisión → enviado a externo → resultado.
+- **Checklist de avance.** Cuatro etapas con fecha: *Recibido* → *En revisión* → *Enviado a
+  externo* (opcional) → *Resultado*. Se marca con un clic y se puede reabrir.
 - **Panel** con equipos registrados, mantenimientos en curso, equipos fuera del taller y costos
   del mes.
 
@@ -67,7 +71,7 @@ server/                 API (Express + TypeScript + Prisma)
   prisma/seed.ts        Datos de ejemplo
   src/routes/           equipos, mantenimientos, dashboard
 client/                 Interfaz (React + TypeScript + Vite)
-  src/pages/            Dashboard, Equipos, EquipoDetalle, MantenimientoDetalle
+  src/pages/            Dashboard, Equipos, EquipoDetalle, MantenimientoDetalle, Externos
   src/components/       Layout, Progreso, ResultadoBadge
   src/api.ts            Cliente HTTP, formato de moneda y fechas
   src/constants.ts      Tipos de equipo y resultados
@@ -90,7 +94,10 @@ los costos. No hay tickets: el historial se arma solo por equipo.
 GET    /api/equipos?q=                  POST   /api/equipos
 GET    /api/equipos/:id                 PATCH  /api/equipos/:id
 POST   /api/equipos/:id/mantenimientos
+GET    /api/mantenimientos/externos?estado=fuera|retornados|todos
+GET    /api/mantenimientos/destinos
 GET    /api/mantenimientos/:id          PATCH  /api/mantenimientos/:id
+POST   /api/mantenimientos/:id/revision
 POST   /api/mantenimientos/:id/resultado
 DELETE /api/mantenimientos/:id
 GET    /api/dashboard

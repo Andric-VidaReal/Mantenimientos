@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, diasDesde, fecha, money } from '../api'
 import { useApi } from '../hooks'
+import { MEDIOS_ENVIO, MOTIVOS_ENVIO } from '../constants'
 import ResultadoBadge from '../components/ResultadoBadge'
 import Progreso from '../components/Progreso'
 
@@ -11,6 +12,7 @@ export default function MantenimientoDetalle() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { data, loading, error, reload } = useApi<any>(id ? `/mantenimientos/${id}` : null)
+  const { data: destinos } = useApi<string[]>('/mantenimientos/destinos')
   const [form, setForm] = useState<any>(null)
   const [aviso, setAviso] = useState('')
   const [err, setErr] = useState('')
@@ -26,10 +28,21 @@ export default function MantenimientoDetalle() {
       pendiente: data.pendiente ?? '',
       solucion: data.solucion ?? '',
       enviadoA: data.enviadoA ?? '',
+      motivoEnvio: data.motivoEnvio ?? '',
+      medioEnvio: data.medioEnvio ?? '',
+      guia: data.guia ?? '',
+      responsableEnvio: data.responsableEnvio ?? '',
+      receptor: data.receptor ?? '',
       fechaEnvio: data.fechaEnvio ? String(data.fechaEnvio).slice(0, 10) : '',
+      fechaEstimadaRetorno: data.fechaEstimadaRetorno
+        ? String(data.fechaEstimadaRetorno).slice(0, 10)
+        : '',
       fechaRetorno: data.fechaRetorno ? String(data.fechaRetorno).slice(0, 10) : '',
+      recibidoPor: data.recibidoPor ?? '',
       condicionAntes: data.condicionAntes ?? '',
       condicionDespues: data.condicionDespues ?? '',
+      notasEnvio: data.notasEnvio ?? '',
+      notasRetorno: data.notasRetorno ?? '',
       costoManoObra: String(data.costoManoObra ?? 0),
       costoRepuestos: String(data.costoRepuestos ?? 0),
       costoEnvio: String(data.costoEnvio ?? 0),
@@ -65,6 +78,7 @@ export default function MantenimientoDetalle() {
       body: JSON.stringify({
         ...form,
         fechaEnvio: form.fechaEnvio || null,
+        fechaEstimadaRetorno: form.fechaEstimadaRetorno || null,
         fechaRetorno: form.fechaRetorno || null,
         costoManoObra: Number(form.costoManoObra || 0),
         costoRepuestos: Number(form.costoRepuestos || 0),
@@ -77,6 +91,13 @@ export default function MantenimientoDetalle() {
     ejecutar(guardarFormulario, 'Cambios guardados')
   }
 
+  function marcarRevision() {
+    ejecutar(async () => {
+      await guardarFormulario()
+      return api(`/mantenimientos/${id}/revision`, { method: 'POST' })
+    }, 'Revisión marcada')
+  }
+
   function marcarResultado(resultado: string) {
     if (resultado === data.resultado) return
     ejecutar(async () => {
@@ -85,13 +106,53 @@ export default function MantenimientoDetalle() {
         method: 'POST',
         body: JSON.stringify({ resultado }),
       })
-    }, 'Resultado actualizado')
+    }, resultado === 'EN_PROCESO' ? 'Mantenimiento reabierto' : 'Resultado actualizado')
   }
 
   function irAEnvio() {
     if (!form.fechaEnvio) set('fechaEnvio', hoyISO())
-    envioRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    envioRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     window.setTimeout(() => destinoRef.current?.focus(), 350)
+  }
+
+  function regresoHoy() {
+    set('fechaRetorno', hoyISO())
+    ejecutar(async () => {
+      await guardarFormulario()
+      return api(`/mantenimientos/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ fechaRetorno: hoyISO() }),
+      })
+    }, 'Marcado como devuelto hoy')
+  }
+
+  async function quitarEnvio() {
+    if (!window.confirm('¿Quitar todos los datos del envío externo?')) return
+    try {
+      await api(`/mantenimientos/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          enviadoA: null,
+          motivoEnvio: null,
+          medioEnvio: null,
+          guia: null,
+          responsableEnvio: null,
+          receptor: null,
+          fechaEnvio: null,
+          fechaEstimadaRetorno: null,
+          fechaRetorno: null,
+          recibidoPor: null,
+          condicionAntes: null,
+          condicionDespues: null,
+          notasEnvio: null,
+          notasRetorno: null,
+        }),
+      })
+      avisar('Envío eliminado')
+      reload()
+    } catch (e: any) {
+      setErr(e.message)
+    }
   }
 
   async function eliminar() {
@@ -151,11 +212,14 @@ export default function MantenimientoDetalle() {
       <section className="panel">
         <Progreso
           fecha={data.fecha}
+          fechaRevision={data.fechaRevision}
+          fechaCierre={data.fechaCierre}
           resultado={data.resultado}
           enviado={enviado}
           fuera={fuera}
           fechaEnvio={data.fechaEnvio}
-          onRevision={() => marcarResultado('EN_PROCESO')}
+          fechaRetorno={data.fechaRetorno}
+          onRevision={marcarRevision}
           onEnviar={irAEnvio}
           onResultado={marcarResultado}
         />
@@ -225,16 +289,61 @@ export default function MantenimientoDetalle() {
                 <h2>Envío a externo</h2>
                 <span className="muted small">Déjalo vacío si no salió del taller.</span>
               </div>
+              <div className="row-tight">
+                {fuera && (
+                  <button className="btn btn-ghost btn-sm" onClick={regresoHoy}>
+                    Regresó hoy
+                  </button>
+                )}
+                {enviado && (
+                  <button className="btn btn-ghost btn-sm danger" onClick={quitarEnvio}>
+                    Quitar envío
+                  </button>
+                )}
+              </div>
             </div>
 
             <div className="field">
               <label>Dónde se envió</label>
               <input
                 ref={destinoRef}
+                list="destinos-externos"
                 value={form.enviadoA}
                 onChange={(e) => set('enviadoA', e.target.value)}
                 placeholder="Taller, laboratorio o proveedor"
               />
+              <datalist id="destinos-externos">
+                {(destinos ?? []).map((d) => (
+                  <option key={d} value={d} />
+                ))}
+              </datalist>
+            </div>
+
+            <div className="grid-2">
+              <div className="field">
+                <label>Motivo del envío</label>
+                <select
+                  value={form.motivoEnvio}
+                  onChange={(e) => set('motivoEnvio', e.target.value)}
+                >
+                  <option value="">Sin especificar</option>
+                  {MOTIVOS_ENVIO.map((m) => (
+                    <option key={m}>{m}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="field">
+                <label>Cómo se envió</label>
+                <select
+                  value={form.medioEnvio}
+                  onChange={(e) => set('medioEnvio', e.target.value)}
+                >
+                  <option value="">Sin especificar</option>
+                  {MEDIOS_ENVIO.map((m) => (
+                    <option key={m}>{m}</option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             <div className="grid-2">
@@ -247,13 +356,41 @@ export default function MantenimientoDetalle() {
                 />
               </div>
               <div className="field">
-                <label>Fecha de regreso</label>
+                <label>Regreso estimado</label>
                 <input
                   type="date"
-                  value={form.fechaRetorno}
-                  onChange={(e) => set('fechaRetorno', e.target.value)}
+                  value={form.fechaEstimadaRetorno}
+                  onChange={(e) => set('fechaEstimadaRetorno', e.target.value)}
                 />
               </div>
+            </div>
+
+            <div className="grid-2">
+              <div className="field">
+                <label>Número de guía</label>
+                <input
+                  value={form.guia}
+                  onChange={(e) => set('guia', e.target.value)}
+                  placeholder="Opcional"
+                />
+              </div>
+              <div className="field">
+                <label>Lo llevó</label>
+                <input
+                  value={form.responsableEnvio}
+                  onChange={(e) => set('responsableEnvio', e.target.value)}
+                  placeholder="Quién lo envió"
+                />
+              </div>
+            </div>
+
+            <div className="field">
+              <label>Quién lo recibe allá</label>
+              <input
+                value={form.receptor}
+                onChange={(e) => set('receptor', e.target.value)}
+                placeholder="Persona o área en el taller externo"
+              />
             </div>
 
             <div className="field">
@@ -267,12 +404,53 @@ export default function MantenimientoDetalle() {
             </div>
 
             <div className="field">
+              <label>Notas del envío</label>
+              <textarea
+                rows={2}
+                value={form.notasEnvio}
+                onChange={(e) => set('notasEnvio', e.target.value)}
+                placeholder="Instrucciones, acuerdos, presupuesto…"
+              />
+            </div>
+
+            <div className="bloque-titulo">Regreso</div>
+
+            <div className="grid-2">
+              <div className="field">
+                <label>Fecha de regreso</label>
+                <input
+                  type="date"
+                  value={form.fechaRetorno}
+                  onChange={(e) => set('fechaRetorno', e.target.value)}
+                />
+              </div>
+              <div className="field">
+                <label>Recibido por</label>
+                <input
+                  value={form.recibidoPor}
+                  onChange={(e) => set('recibidoPor', e.target.value)}
+                  placeholder="Quién lo recibió"
+                />
+              </div>
+            </div>
+
+            <div className="field">
               <label>Cómo regresó</label>
               <textarea
                 rows={3}
                 value={form.condicionDespues}
                 onChange={(e) => set('condicionDespues', e.target.value)}
                 placeholder="Estado del equipo al volver"
+              />
+            </div>
+
+            <div className="field">
+              <label>Notas del retorno</label>
+              <textarea
+                rows={2}
+                value={form.notasRetorno}
+                onChange={(e) => set('notasRetorno', e.target.value)}
+                placeholder="Qué se reparó, qué quedó pendiente…"
               />
             </div>
 

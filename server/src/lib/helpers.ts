@@ -1,6 +1,15 @@
 export function parseDate(value: unknown): Date | null {
   if (!value) return null
-  const date = new Date(String(value))
+  const texto = String(value)
+
+  // Las fechas sin hora (YYYY-MM-DD) se guardan al mediodía local para que no
+  // cambien de día al mostrarlas según la zona horaria.
+  const soloFecha = /^(\d{4})-(\d{2})-(\d{2})$/.exec(texto)
+  if (soloFecha) {
+    return new Date(Number(soloFecha[1]), Number(soloFecha[2]) - 1, Number(soloFecha[3]), 12)
+  }
+
+  const date = new Date(texto)
   return Number.isNaN(date.getTime()) ? null : date
 }
 
