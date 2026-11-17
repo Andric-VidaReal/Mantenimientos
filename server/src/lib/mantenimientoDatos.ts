@@ -9,6 +9,8 @@ export function datosMantenimiento(b: any) {
     'trabajoRealizado',
     'pendiente',
     'solucion',
+    'estadoAntes',
+    'estadoDespues',
     'enviadoA',
     'motivoEnvio',
     'medioEnvio',
@@ -24,6 +26,14 @@ export function datosMantenimiento(b: any) {
   ]) {
     if (b[field] !== undefined) {
       data[field] = b[field] === '' || b[field] === null ? null : String(b[field])
+    }
+  }
+
+  // Los checklists se guardan como JSON.
+  for (const field of ['tareas', 'checklistAntes', 'checklistDespues']) {
+    if (b[field] !== undefined) {
+      data[field] =
+        b[field] === null || b[field] === '' ? null : JSON.stringify(b[field])
     }
   }
 

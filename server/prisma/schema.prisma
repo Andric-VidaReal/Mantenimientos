@@ -32,6 +32,15 @@ model Mantenimiento {
   pendiente        String?
   solucion         String?
 
+  /// Checklist del trabajo (JSON con las tareas marcadas).
+  tareas           String?
+
+  /// Condición del equipo antes/después y checklist por componente (JSON).
+  estadoAntes      String?
+  estadoDespues    String?
+  checklistAntes   String?
+  checklistDespues String?
+
   /// EN_PROCESO | RESUELTO | SIN_SOLUCION
   resultado        String    @default("EN_PROCESO")
 

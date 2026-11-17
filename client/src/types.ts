@@ -11,6 +11,11 @@ export interface Mantenimiento {
   resultado: Resultado
   fechaRevision?: string | null
   fechaCierre?: string | null
+  tareas?: string[]
+  estadoAntes?: string | null
+  estadoDespues?: string | null
+  checklistAntes?: Record<string, string>
+  checklistDespues?: Record<string, string>
   enviadoA?: string | null
   motivoEnvio?: string | null
   medioEnvio?: string | null

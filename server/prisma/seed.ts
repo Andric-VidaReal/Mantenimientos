@@ -5,6 +5,20 @@ const DIA = 1000 * 60 * 60 * 24
 const hace = (dias: number) => new Date(Date.now() - dias * DIA)
 const en = (dias: number) => new Date(Date.now() + dias * DIA)
 
+const COMPONENTES = [
+  'Pantalla',
+  'Teclado',
+  'Bisagras',
+  'Carcasa',
+  'Marcas / golpes',
+  'Puertos',
+  'Enciende',
+  'Batería',
+  'Cargador',
+]
+
+const todoBien = () => Object.fromEntries(COMPONENTES.map((item) => [item, 'BIEN']))
+
 async function main() {
   console.log('Limpiando datos anteriores...')
   await prisma.mantenimiento.deleteMany()
@@ -59,6 +73,15 @@ async function main() {
       fechaRevision: hace(90),
       fechaCierre: hace(89),
       resultado: 'RESUELTO',
+      tareas: JSON.stringify([
+        'Limpieza de ventilador',
+        'Cambio de pasta térmica',
+        'Pruebas de funcionamiento',
+      ]),
+      estadoAntes: 'REGULAR',
+      estadoDespues: 'BUENO',
+      checklistAntes: JSON.stringify({ ...todoBien(), Batería: 'DETALLE' }),
+      checklistDespues: JSON.stringify(todoBien()),
       trabajoRealizado: 'Mantenimiento preventivo: limpieza de ventilador y cambio de pasta térmica.',
       solucion: 'Equipo limpio y temperaturas normales.',
       costoManoObra: 20,
@@ -71,6 +94,13 @@ async function main() {
       fechaRevision: hace(40),
       fechaCierre: hace(38),
       resultado: 'RESUELTO',
+      tareas: JSON.stringify([
+        'Cambio de pieza',
+        'Reinstalación del sistema',
+        'Actualización de drivers',
+      ]),
+      estadoAntes: 'REGULAR',
+      estadoDespues: 'BUENO',
       trabajoRealizado: 'Cambio de disco y reinstalación del sistema.',
       solucion: 'SSD de 480 GB instalado, Windows 11 y drivers al día.',
       costoManoObra: 25,
@@ -83,6 +113,13 @@ async function main() {
       fecha: hace(3),
       fechaRevision: hace(3),
       resultado: 'EN_PROCESO',
+      tareas: JSON.stringify(['Revisión de batería', 'Pruebas de funcionamiento']),
+      estadoAntes: 'REGULAR',
+      checklistAntes: JSON.stringify({
+        ...todoBien(),
+        Batería: 'MAL',
+        'Marcas / golpes': 'DETALLE',
+      }),
       trabajoRealizado: 'Revisión por apagones repentinos.',
       pendiente: 'Probar con una batería nueva y dejar en pruebas 24 horas.',
       costoManoObra: 10,
@@ -97,6 +134,22 @@ async function main() {
       fechaRevision: hace(24),
       fechaCierre: hace(9),
       resultado: 'RESUELTO',
+      tareas: JSON.stringify(['Cambio de pieza', 'Pruebas de funcionamiento']),
+      estadoAntes: 'REGULAR',
+      estadoDespues: 'BUENO',
+      checklistAntes: JSON.stringify({
+        ...todoBien(),
+        Carcasa: 'DETALLE',
+        'Marcas / golpes': 'DETALLE',
+        Enciende: 'MAL',
+        Batería: 'NA',
+        Cargador: 'NA',
+      }),
+      checklistDespues: JSON.stringify({
+        ...todoBien(),
+        Batería: 'NA',
+        Cargador: 'NA',
+      }),
       trabajoRealizado: 'Diagnóstico por apagones y revisión de la fuente de poder.',
       solucion: 'Placa revisada por el laboratorio; equipo estable desde el regreso.',
       enviadoA: 'Laboratorio Central',
@@ -126,6 +179,19 @@ async function main() {
       fecha: hace(6),
       fechaRevision: hace(6),
       resultado: 'EN_PROCESO',
+      tareas: JSON.stringify(['Limpieza interna', 'Pruebas de funcionamiento']),
+      estadoAntes: 'REGULAR',
+      checklistAntes: JSON.stringify({
+        Pantalla: 'NA',
+        Teclado: 'NA',
+        Bisagras: 'NA',
+        Carcasa: 'BIEN',
+        'Marcas / golpes': 'DETALLE',
+        Puertos: 'BIEN',
+        Enciende: 'BIEN',
+        Batería: 'NA',
+        Cargador: 'NA',
+      }),
       trabajoRealizado: 'Limpieza de cabezales y prueba de inyectores.',
       pendiente: 'El negro no sale parejo; se envió a servicio externo.',
       enviadoA: 'Servicio Epson',
@@ -150,6 +216,15 @@ async function main() {
       fechaRevision: hace(12),
       fechaCierre: hace(10),
       resultado: 'SIN_SOLUCION',
+      tareas: JSON.stringify(['Pruebas de funcionamiento']),
+      estadoAntes: 'MALO',
+      estadoDespues: 'MALO',
+      checklistAntes: JSON.stringify({
+        ...todoBien(),
+        Carcasa: 'DETALLE',
+        Enciende: 'MAL',
+        Batería: 'DETALLE',
+      }),
       trabajoRealizado: 'Diagnóstico de placa madre por equipo que no enciende.',
       pendiente: 'No se pudo reparar: repuesto descontinuado.',
       solucion: 'Corto interno en la placa. Se devuelve sin reparación.',
@@ -164,6 +239,9 @@ async function main() {
       fechaRevision: hace(60),
       fechaCierre: hace(58),
       resultado: 'RESUELTO',
+      tareas: JSON.stringify(['Cambio de pieza', 'Pruebas de funcionamiento']),
+      estadoAntes: 'REGULAR',
+      estadoDespues: 'BUENO',
       trabajoRealizado: 'Cambio de fuente de alimentación.',
       solucion: 'Monitor enciende y funciona estable.',
       costoManoObra: 10,

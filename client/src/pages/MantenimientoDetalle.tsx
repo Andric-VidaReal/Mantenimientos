@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, diasDesde, fecha, money } from '../api'
 import { useApi } from '../hooks'
-import { MEDIOS_ENVIO, MOTIVOS_ENVIO } from '../constants'
+import { MEDIOS_ENVIO, MOTIVOS_ENVIO, TAREAS_MANTENIMIENTO, CHECKLIST_EQUIPO } from '../constants'
 import ResultadoBadge from '../components/ResultadoBadge'
 import Progreso from '../components/Progreso'
+import ChecklistEquipo from '../components/ChecklistEquipo'
 
 const hoyISO = () => new Date().toISOString().slice(0, 10)
 
@@ -27,6 +28,11 @@ export default function MantenimientoDetalle() {
       trabajoRealizado: data.trabajoRealizado ?? '',
       pendiente: data.pendiente ?? '',
       solucion: data.solucion ?? '',
+      tareas: Array.isArray(data.tareas) ? data.tareas : [],
+      estadoAntes: data.estadoAntes ?? '',
+      estadoDespues: data.estadoDespues ?? '',
+      checklistAntes: data.checklistAntes ?? {},
+      checklistDespues: data.checklistDespues ?? {},
       enviadoA: data.enviadoA ?? '',
       motivoEnvio: data.motivoEnvio ?? '',
       medioEnvio: data.medioEnvio ?? '',
@@ -52,6 +58,35 @@ export default function MantenimientoDetalle() {
 
   function set(campo: string, valor: any) {
     setForm((prev: any) => ({ ...prev, [campo]: valor }))
+  }
+
+  function alternarTarea(tarea: string) {
+    setForm((prev: any) => {
+      const actuales: string[] = prev.tareas ?? []
+      return {
+        ...prev,
+        tareas: actuales.includes(tarea)
+          ? actuales.filter((t: string) => t !== tarea)
+          : [...actuales, tarea],
+      }
+    })
+  }
+
+  function marcarItem(campo: 'checklistAntes' | 'checklistDespues', item: string, valor: string) {
+    setForm((prev: any) => {
+      const checklist = { ...prev[campo] }
+      if (valor) checklist[item] = valor
+      else delete checklist[item]
+      return { ...prev, [campo]: checklist }
+    })
+  }
+
+  function todoBien(campo: 'checklistAntes' | 'checklistDespues', estado: 'estadoAntes' | 'estadoDespues') {
+    setForm((prev: any) => ({
+      ...prev,
+      [estado]: 'BUENO',
+      [campo]: Object.fromEntries(CHECKLIST_EQUIPO.map((item) => [item, 'BIEN'])),
+    }))
   }
 
   function avisar(texto: string) {
@@ -142,8 +177,6 @@ export default function MantenimientoDetalle() {
           fechaEstimadaRetorno: null,
           fechaRetorno: null,
           recibidoPor: null,
-          condicionAntes: null,
-          condicionDespues: null,
           notasEnvio: null,
           notasRetorno: null,
         }),
@@ -241,6 +274,26 @@ export default function MantenimientoDetalle() {
             </div>
 
             <div className="field">
+              <label>Tareas realizadas</label>
+              <div className="chips-lista">
+                {TAREAS_MANTENIMIENTO.map((tarea) => {
+                  const activo = (form.tareas ?? []).includes(tarea)
+                  return (
+                    <button
+                      key={tarea}
+                      type="button"
+                      className={`chip ${activo ? 'chip-active' : ''}`}
+                      onClick={() => alternarTarea(tarea)}
+                    >
+                      {tarea}
+                    </button>
+                  )
+                })}
+              </div>
+              <p className="hint">Marca lo que se hizo. Abajo puedes detallarlo.</p>
+            </div>
+
+            <div className="field">
               <label>Qué se le hizo</label>
               <textarea
                 rows={4}
@@ -280,6 +333,37 @@ export default function MantenimientoDetalle() {
               />
             </div>
           </section>
+
+          <section className="panel">
+            <div className="panel-head">
+              <h2>Condición del equipo</h2>
+              <span className="muted small">Marca cada componente con un clic.</span>
+            </div>
+
+            <div className="condicion-grid">
+              <ChecklistEquipo
+                titulo="Al recibir / antes de enviar"
+                estado={form.estadoAntes}
+                onEstado={(valor) => set('estadoAntes', valor)}
+                checklist={form.checklistAntes ?? {}}
+                onItem={(item, valor) => marcarItem('checklistAntes', item, valor)}
+                observaciones={form.condicionAntes}
+                onObservaciones={(valor) => set('condicionAntes', valor)}
+                onTodoBien={() => todoBien('checklistAntes', 'estadoAntes')}
+              />
+
+              <ChecklistEquipo
+                titulo="Al regresar / al entregar"
+                estado={form.estadoDespues}
+                onEstado={(valor) => set('estadoDespues', valor)}
+                checklist={form.checklistDespues ?? {}}
+                onItem={(item, valor) => marcarItem('checklistDespues', item, valor)}
+                observaciones={form.condicionDespues}
+                onObservaciones={(valor) => set('condicionDespues', valor)}
+                onTodoBien={() => todoBien('checklistDespues', 'estadoDespues')}
+              />
+            </div>
+          </section>
         </div>
 
         <div className="stack-lg">
@@ -287,7 +371,9 @@ export default function MantenimientoDetalle() {
             <div className="panel-head">
               <div>
                 <h2>Envío a externo</h2>
-                <span className="muted small">Déjalo vacío si no salió del taller.</span>
+                <span className="muted small">
+                  La condición antes y después se marca en “Condición del equipo”.
+                </span>
               </div>
               <div className="row-tight">
                 {fuera && (
@@ -394,16 +480,6 @@ export default function MantenimientoDetalle() {
             </div>
 
             <div className="field">
-              <label>Cómo iba antes de enviarlo</label>
-              <textarea
-                rows={3}
-                value={form.condicionAntes}
-                onChange={(e) => set('condicionAntes', e.target.value)}
-                placeholder="Estado del equipo al salir"
-              />
-            </div>
-
-            <div className="field">
               <label>Notas del envío</label>
               <textarea
                 rows={2}
@@ -432,16 +508,6 @@ export default function MantenimientoDetalle() {
                   placeholder="Quién lo recibió"
                 />
               </div>
-            </div>
-
-            <div className="field">
-              <label>Cómo regresó</label>
-              <textarea
-                rows={3}
-                value={form.condicionDespues}
-                onChange={(e) => set('condicionDespues', e.target.value)}
-                placeholder="Estado del equipo al volver"
-              />
             </div>
 
             <div className="field">

@@ -9,11 +9,15 @@ Funciona **local**: la base de datos es un archivo SQLite, sin servidores ni cue
   (laptop, desktop, impresora, monitor…), marca y modelo.
 - **Historial por equipo.** Cada equipo acumula sus mantenimientos en el tiempo, con la fecha,
   lo que se le hizo y el costo.
-- **Trabajo realizado y pendiente.** Queda registrado qué se le hizo y qué no se pudo hacer.
+- **Trabajo realizado y pendiente.** Las tareas frecuentes se marcan con un clic (limpieza,
+  pasta térmica, cambio de pieza, formateo…) y queda registrado qué se hizo y qué no.
+- **Condición del equipo con checklist.** Pantalla, teclado, bisagras, carcasa, marcas/golpes,
+  puertos, encendido, batería y cargador se marcan como *Bien*, *Detalle*, *Mal* o *N/A*, antes
+  y después del trabajo. Hay un botón “Todo bien” y un campo breve de observaciones.
 - **Solución aplicada** y resultado: *En revisión*, *Resuelto* o *Sin solución*.
 - **Envío a externo.** Menú propio con destino (sugiere talleres usados antes), motivo, cómo se
   envió, guía, quién lo llevó, quién lo recibe, fechas de salida/regreso estimado/regreso real,
-  cómo iba antes de enviarlo, cómo regresó, notas de envío y retorno, y costo.
+  notas de envío y retorno, y costo.
 - **Página Externos.** Lista de equipos enviados, con filtros *Fuera del taller*, *Retornados* y
   *Todos*, días transcurridos y estado.
 - **Costos.** Mano de obra, repuestos y envío; el total se calcula solo.
@@ -72,9 +76,9 @@ server/                 API (Express + TypeScript + Prisma)
   src/routes/           equipos, mantenimientos, dashboard
 client/                 Interfaz (React + TypeScript + Vite)
   src/pages/            Dashboard, Equipos, EquipoDetalle, MantenimientoDetalle, Externos
-  src/components/       Layout, Progreso, ResultadoBadge
+  src/components/       Layout, Progreso, ChecklistEquipo, ResultadoBadge
   src/api.ts            Cliente HTTP, formato de moneda y fechas
-  src/constants.ts      Tipos de equipo y resultados
+  src/constants.ts      Tipos de equipo, tareas, checklist y resultados
 server/prisma/dev.db    Base de datos SQLite (se crea sola)
 ```
 

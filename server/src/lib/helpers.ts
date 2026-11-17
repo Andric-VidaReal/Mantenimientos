@@ -18,10 +18,25 @@ export function num(value: unknown): number {
   return Number.isFinite(n) ? n : 0
 }
 
+export function jsonParse<T>(value: string | null | undefined, fallback: T): T {
+  if (!value) return fallback
+  try {
+    return JSON.parse(value) as T
+  } catch {
+    return fallback
+  }
+}
+
 export function serializeMantenimiento(mantenimiento: any) {
   const total =
     (mantenimiento.costoManoObra ?? 0) +
     (mantenimiento.costoRepuestos ?? 0) +
     (mantenimiento.costoEnvio ?? 0)
-  return { ...mantenimiento, total }
+  return {
+    ...mantenimiento,
+    tareas: jsonParse<string[]>(mantenimiento.tareas, []),
+    checklistAntes: jsonParse<Record<string, string>>(mantenimiento.checklistAntes, {}),
+    checklistDespues: jsonParse<Record<string, string>>(mantenimiento.checklistDespues, {}),
+    total,
+  }
 }

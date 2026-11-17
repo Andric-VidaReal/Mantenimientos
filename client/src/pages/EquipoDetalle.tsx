@@ -142,6 +142,15 @@ export default function EquipoDetalle() {
                     </div>
 
                     {m.trabajoRealizado && <p className="historial-texto">{m.trabajoRealizado}</p>}
+                    {m.tareas?.length > 0 && (
+                      <div className="chips-lista chips-mini">
+                        {m.tareas.map((tarea: string) => (
+                          <span className="chip chip-mini" key={tarea}>
+                            {tarea}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                     {m.solucion && (
                       <p className="historial-texto">
                         <strong>Solución:</strong> {m.solucion}
