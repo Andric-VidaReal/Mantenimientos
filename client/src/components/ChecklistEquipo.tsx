@@ -21,10 +21,15 @@ export default function ChecklistEquipo({
   onObservaciones,
   onTodoBien,
 }: Props) {
+  const marcados = CHECKLIST_EQUIPO.filter((item) => checklist[item]).length
+
   return (
     <div className="check-equipo">
       <div className="check-cabecera">
         <span className="check-titulo">{titulo}</span>
+        <span className="check-cuenta">
+          {marcados}/{CHECKLIST_EQUIPO.length}
+        </span>
         <button type="button" className="btn btn-ghost btn-sm" onClick={onTodoBien}>
           Todo bien
         </button>

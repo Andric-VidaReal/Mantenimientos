@@ -9,12 +9,12 @@ Funciona **local**: la base de datos es un archivo SQLite, sin servidores ni cue
   (laptop, desktop, impresora, monitor…), marca y modelo.
 - **Historial por equipo.** Cada equipo acumula sus mantenimientos en el tiempo, con la fecha,
   lo que se le hizo y el costo.
-- **Trabajo realizado y pendiente.** Las tareas frecuentes se marcan con un clic (limpieza,
-  pasta térmica, cambio de pieza, formateo…) y queda registrado qué se hizo y qué no.
+- **Tareas con un clic.** Limpieza, pasta térmica, cambio de pieza, formateo… Solo se marca lo
+  que se hizo. El detalle libre va en una única caja de **Notas**, sin campos repetidos.
 - **Condición del equipo con checklist.** Pantalla, teclado, bisagras, carcasa, marcas/golpes,
   puertos, encendido, batería y cargador se marcan como *Bien*, *Detalle*, *Mal* o *N/A*, antes
   y después del trabajo. Hay un botón “Todo bien” y un campo breve de observaciones.
-- **Solución aplicada** y resultado: *En revisión*, *Resuelto* o *Sin solución*.
+- **Resultado** al final: *En revisión*, *Resuelto* o *Sin solución*.
 - **Envío a externo opcional.** Primero se termina el mantenimiento; solo entonces aparece la
   opción de enviarlo. Destino (sugiere talleres usados antes), motivo, cómo se envió, guía, quién
   lo llevó, quién lo recibe (o **N/A** si no se sabe), fechas de salida y regreso estimado.

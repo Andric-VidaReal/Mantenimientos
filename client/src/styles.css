@@ -590,6 +590,67 @@ label {
   margin-top: 0;
 }
 
+.siguiente-paso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: #eef2ff;
+  border: 1px solid #dfe3ff;
+  border-radius: 10px;
+  padding: 9px 12px;
+  margin-bottom: 14px;
+}
+
+.siguiente-paso.completo {
+  background: #ecfdf3;
+  border-color: #a6f4c5;
+}
+
+.siguiente-marca {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid #dfe3ff;
+}
+
+.siguiente-paso.completo .siguiente-marca {
+  color: #027a48;
+  border-color: #a6f4c5;
+}
+
+.siguiente-texto {
+  flex: 1;
+  min-width: 200px;
+  font-size: 12.5px;
+  color: #3538cd;
+}
+
+.siguiente-paso.completo .siguiente-texto {
+  color: #027a48;
+}
+
+.chip-aviso {
+  background: #fffaeb;
+  border-color: #fef0c7;
+  color: #b54708;
+  cursor: default;
+}
+
+.contador {
+  margin-left: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
 .input-con-boton {
   display: flex;
   gap: 8px;
@@ -779,6 +840,16 @@ label {
   font-size: 12.5px;
   font-weight: 700;
   color: #344054;
+}
+
+.check-cuenta {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+  background: #f2f4f7;
+  border-radius: 999px;
+  padding: 1px 7px;
 }
 
 .check-estado {

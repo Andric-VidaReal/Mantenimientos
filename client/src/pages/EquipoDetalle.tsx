@@ -161,6 +161,11 @@ export default function EquipoDetalle() {
                         <strong>Pendiente:</strong> {m.pendiente}
                       </p>
                     )}
+                    {m.notas && (
+                      <p className="historial-texto">
+                        <strong>Notas:</strong> {m.notas}
+                      </p>
+                    )}
 
                     <div className="historial-foot">
                       <span className="muted small">

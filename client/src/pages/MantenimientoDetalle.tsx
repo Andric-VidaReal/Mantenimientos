@@ -19,6 +19,8 @@ export default function MantenimientoDetalle() {
   const [err, setErr] = useState('')
   const [abrirEnvio, setAbrirEnvio] = useState(false)
   const [mostrarCostos, setMostrarCostos] = useState(false)
+  const [guardando, setGuardando] = useState(false)
+  const [cambios, setCambios] = useState(false)
 
   const envioRef = useRef<HTMLDivElement>(null)
   const destinoRef = useRef<HTMLInputElement>(null)
@@ -58,10 +60,22 @@ export default function MantenimientoDetalle() {
       costoEnvio: String(data.costoEnvio ?? 0),
       notas: data.notas ?? '',
     })
+    setCambios(false)
   }, [data])
+
+  useEffect(() => {
+    function avisarSalida(e: BeforeUnloadEvent) {
+      if (!cambios) return
+      e.preventDefault()
+      e.returnValue = ''
+    }
+    window.addEventListener('beforeunload', avisarSalida)
+    return () => window.removeEventListener('beforeunload', avisarSalida)
+  }, [cambios])
 
   function set(campo: string, valor: any) {
     setForm((prev: any) => ({ ...prev, [campo]: valor }))
+    setCambios(true)
   }
 
   function alternarTarea(tarea: string) {
@@ -74,6 +88,7 @@ export default function MantenimientoDetalle() {
           : [...actuales, tarea],
       }
     })
+    setCambios(true)
   }
 
   function marcarItem(campo: 'checklistAntes' | 'checklistDespues', item: string, valor: string) {
@@ -83,6 +98,7 @@ export default function MantenimientoDetalle() {
       else delete checklist[item]
       return { ...prev, [campo]: checklist }
     })
+    setCambios(true)
   }
 
   function todoBien(campo: 'checklistAntes' | 'checklistDespues', estado: 'estadoAntes' | 'estadoDespues') {
@@ -91,6 +107,7 @@ export default function MantenimientoDetalle() {
       [estado]: 'BUENO',
       [campo]: Object.fromEntries(CHECKLIST_EQUIPO.map((item) => [item, 'BIEN'])),
     }))
+    setCambios(true)
   }
 
   function avisar(texto: string) {
@@ -100,6 +117,8 @@ export default function MantenimientoDetalle() {
   }
 
   async function ejecutar(accion: () => Promise<any>, mensaje: string) {
+    if (guardando) return false
+    setGuardando(true)
     try {
       await accion()
       avisar(mensaje)
@@ -108,6 +127,8 @@ export default function MantenimientoDetalle() {
     } catch (e: any) {
       setErr(e.message)
       return false
+    } finally {
+      setGuardando(false)
     }
   }
 
@@ -132,10 +153,32 @@ export default function MantenimientoDetalle() {
   }
 
   function terminarMantenimiento() {
+    const sinTareas = (form.tareas?.length ?? 0) === 0
+    const sinTexto =
+      !String(form.notas ?? '').trim() &&
+      !String(form.trabajoRealizado ?? '').trim() &&
+      !String(form.solucion ?? '').trim()
+    if (sinTareas && sinTexto) {
+      if (!window.confirm('No marcaste tareas ni notas. ¿Terminar el mantenimiento de todos modos?')) {
+        return
+      }
+    }
     ejecutar(async () => {
       set('mantenimientoListo', true)
       return guardarFormulario({ mantenimientoListo: true })
     }, 'Mantenimiento terminado')
+  }
+
+  function guardarEnvio() {
+    if (!String(form.enviadoA ?? '').trim()) {
+      setErr('Escribe a dónde se envió el equipo.')
+      return
+    }
+    if (!form.fechaEnvio) {
+      setErr('Indica la fecha de envío.')
+      return
+    }
+    ejecutar(guardarFormulario, 'Envío guardado')
   }
 
   function marcarRevision() {
@@ -147,6 +190,10 @@ export default function MantenimientoDetalle() {
 
   function marcarResultado(resultado: string) {
     if (resultado === data.resultado) return
+    if (!data.mantenimientoListo && resultado !== 'EN_PROCESO') {
+      avisar('Primero termina el mantenimiento')
+      return
+    }
     ejecutar(async () => {
       await guardarFormulario()
       return api(`/mantenimientos/${id}/resultado`, {
@@ -210,8 +257,6 @@ export default function MantenimientoDetalle() {
           fechaEstimadaRetorno: null,
           fechaRetorno: null,
           recibidoPor: null,
-          condicionAntes: null,
-          condicionDespues: null,
           notasEnvio: null,
           notasRetorno: null,
           envioOmitido: false,
@@ -261,6 +306,18 @@ export default function MantenimientoDetalle() {
     Number(form.costoEnvio || 0) > 0
   const verCostos = (puedeCostos && (mostrarCostos || hayCostos)) || hayCostos
 
+  const siguiente = !listo
+    ? 'Marca las tareas y cómo llegó el equipo. Después pulsa “Terminar mantenimiento”.'
+    : !enviado && !omitido
+      ? 'Indica si el equipo salió a un taller externo. Si no salió, elige “No se envió”.'
+      : enviado && !devuelto
+        ? 'El equipo está fuera del taller. Cuando regrese, registra la fecha y cómo volvió.'
+        : !cerrado
+          ? 'Marca el resultado: resuelto o sin solución.'
+          : 'Mantenimiento cerrado. Si hubo gastos, agrégalos en Costos.'
+
+  const accionSiguiente = enviado && !devuelto ? 'Regresó hoy' : ''
+
   return (
     <>
       <div className="page-head">
@@ -282,8 +339,9 @@ export default function MantenimientoDetalle() {
         <div className="head-actions">
           {fuera && <span className="badge badge-FUERA">Fuera del taller</span>}
           <ResultadoBadge resultado={data.resultado} />
-          <button className="btn btn-primary" onClick={guardar}>
-            Guardar cambios
+          {cambios && <span className="chip chip-aviso">Sin guardar</span>}
+          <button className="btn btn-primary" onClick={guardar} disabled={guardando}>
+            {guardando ? 'Guardando…' : 'Guardar cambios'}
           </button>
         </div>
       </div>
@@ -292,6 +350,16 @@ export default function MantenimientoDetalle() {
       {err && <div className="alert">{err}</div>}
 
       <section className="panel">
+        <div className={`siguiente-paso ${cerrado ? 'completo' : ''}`}>
+          <span className="siguiente-marca">{cerrado ? '✓' : '→'}</span>
+          <span className="siguiente-texto">{siguiente}</span>
+          {accionSiguiente && (
+            <button className="btn btn-ghost btn-sm" onClick={regresoHoy} disabled={guardando}>
+              {accionSiguiente}
+            </button>
+          )}
+        </div>
+
         <Progreso
           fecha={data.fecha}
           fechaRevision={data.fechaRevision}
@@ -312,7 +380,7 @@ export default function MantenimientoDetalle() {
         <div className="stack-lg">
           <section className="panel">
             <div className="panel-head">
-              <h2>Trabajo realizado</h2>
+              <h2>¿Qué se hizo?</h2>
               {listo && <span className="chip chip-active">Mantenimiento terminado ✓</span>}
             </div>
 
@@ -327,7 +395,10 @@ export default function MantenimientoDetalle() {
             </div>
 
             <div className="field">
-              <label>Tareas realizadas</label>
+              <label>
+                Tareas realizadas
+                <span className="contador">{(form.tareas ?? []).length} marcadas</span>
+              </label>
               <div className="chips-lista">
                 {TAREAS_MANTENIMIENTO.map((tarea) => {
                   const activo = (form.tareas ?? []).includes(tarea)
@@ -343,52 +414,22 @@ export default function MantenimientoDetalle() {
                   )
                 })}
               </div>
-              <p className="hint">Marca lo que se hizo. Abajo puedes detallarlo.</p>
+              <p className="hint">Toca las tareas que se hicieron. Lo demás va en Notas.</p>
             </div>
 
             <div className="field">
-              <label>Qué se le hizo</label>
-              <textarea
-                rows={4}
-                value={form.trabajoRealizado}
-                onChange={(e) => set('trabajoRealizado', e.target.value)}
-                placeholder="Limpieza, cambio de piezas, pruebas, configuración…"
-              />
-            </div>
-
-            <div className="field">
-              <label>Qué no se le hizo / quedó pendiente</label>
+              <label>Notas / observaciones</label>
               <textarea
                 rows={3}
-                value={form.pendiente}
-                onChange={(e) => set('pendiente', e.target.value)}
-                placeholder="Lo que falta o no se pudo completar"
-              />
-            </div>
-
-            <div className="field">
-              <label>Solución aplicada</label>
-              <textarea
-                rows={3}
-                value={form.solucion}
-                onChange={(e) => set('solucion', e.target.value)}
-                placeholder="Cómo quedó el equipo o por qué no se pudo resolver"
-              />
-            </div>
-
-            <div className="field">
-              <label>Notas</label>
-              <textarea
-                rows={2}
                 value={form.notas}
                 onChange={(e) => set('notas', e.target.value)}
-                placeholder="Cualquier detalle adicional"
+                placeholder="Piezas, acuerdos, pendientes o cualquier detalle que no esté en las listas"
               />
             </div>
 
             {!listo && (
               <div className="panel-acciones">
-                <button className="btn btn-primary" onClick={terminarMantenimiento}>
+                <button className="btn btn-primary" onClick={terminarMantenimiento} disabled={guardando}>
                   Terminar mantenimiento
                 </button>
                 <span className="hint">Después decides si se envió a externo.</span>
@@ -398,12 +439,12 @@ export default function MantenimientoDetalle() {
 
           <section className="panel">
             <div className="panel-head">
-              <h2>Condición al recibir</h2>
+              <h2>¿Cómo llegó el equipo?</h2>
               <span className="muted small">Marca cada componente con un clic.</span>
             </div>
 
             <ChecklistEquipo
-              titulo="Cómo llegó el equipo"
+              titulo="Condición al recibirlo"
               estado={form.estadoAntes}
               onEstado={(valor) => set('estadoAntes', valor)}
               checklist={form.checklistAntes ?? {}}
@@ -423,10 +464,10 @@ export default function MantenimientoDetalle() {
                 Solo si el equipo tuvo que salir del taller. Si no, puedes continuar sin enviarlo.
               </p>
               <div className="panel-acciones">
-                <button className="btn btn-primary" onClick={() => { setAbrirEnvio(true); if (!form.fechaEnvio) set('fechaEnvio', hoyISO()) }}>
+                <button className="btn btn-primary" onClick={() => { setAbrirEnvio(true); if (!form.fechaEnvio) set('fechaEnvio', hoyISO()) }} disabled={guardando}>
                   Sí, se envió
                 </button>
-                <button className="btn btn-ghost" onClick={omitirEnvio}>
+                <button className="btn btn-ghost" onClick={omitirEnvio} disabled={guardando}>
                   No se envió
                 </button>
               </div>
@@ -456,7 +497,7 @@ export default function MantenimientoDetalle() {
                 </div>
                 <div className="row-tight">
                   {fuera && (
-                    <button className="btn btn-ghost btn-sm" onClick={regresoHoy}>
+                    <button className="btn btn-ghost btn-sm" onClick={regresoHoy} disabled={guardando}>
                       Regresó hoy
                     </button>
                   )}
@@ -524,6 +565,7 @@ export default function MantenimientoDetalle() {
                   <label>Regreso estimado</label>
                   <input
                     type="date"
+                    min={form.fechaEnvio || undefined}
                     value={form.fechaEstimadaRetorno}
                     onChange={(e) => set('fechaEstimadaRetorno', e.target.value)}
                   />
@@ -580,8 +622,8 @@ export default function MantenimientoDetalle() {
 
               {!enviado && (
                 <div className="panel-acciones">
-                  <button className="btn btn-primary" onClick={guardar}>
-                    Guardar envío
+                  <button className="btn btn-primary" onClick={guardarEnvio} disabled={guardando}>
+                    {guardando ? 'Guardando…' : 'Guardar envío'}
                   </button>
                   <span className="hint">Al guardar se habilita el regreso.</span>
                 </div>
@@ -611,6 +653,7 @@ export default function MantenimientoDetalle() {
                     <label>Fecha de regreso</label>
                     <input
                       type="date"
+                      min={form.fechaEnvio || undefined}
                       value={form.fechaRetorno}
                       onChange={(e) => set('fechaRetorno', e.target.value)}
                     />

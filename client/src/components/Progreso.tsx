@@ -47,10 +47,6 @@ export default function Progreso({
 
   return (
     <div className="progreso">
-      <p className="progreso-hint">
-        Haz clic en un paso para marcar el avance. El envío a externo es opcional.
-      </p>
-
       <ol className="progreso-linea progreso-cuatro">
         <li className="paso hecho">
           <span className="paso-boton paso-estatico">
