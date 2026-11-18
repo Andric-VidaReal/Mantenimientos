@@ -154,12 +154,14 @@ export default function MantenimientoDetalle() {
 
   function terminarMantenimiento() {
     const sinTareas = (form.tareas?.length ?? 0) === 0
+    const sinCondicion =
+      Object.keys(form.checklistAntes ?? {}).length === 0 && !String(form.estadoAntes ?? '').trim()
     const sinTexto =
       !String(form.notas ?? '').trim() &&
       !String(form.trabajoRealizado ?? '').trim() &&
       !String(form.solucion ?? '').trim()
-    if (sinTareas && sinTexto) {
-      if (!window.confirm('No marcaste tareas ni notas. ¿Terminar el mantenimiento de todos modos?')) {
+    if (sinTareas && sinCondicion && sinTexto) {
+      if (!window.confirm('No marcaste tareas ni condición. ¿Terminar el mantenimiento de todos modos?')) {
         return
       }
     }
@@ -228,17 +230,6 @@ export default function MantenimientoDetalle() {
       set('envioOmitido', false)
       return guardarFormulario({ envioOmitido: false })
     }, 'Puedes agregar el envío')
-  }
-
-  function regresoHoy() {
-    set('fechaRetorno', hoyISO())
-    ejecutar(async () => {
-      await guardarFormulario()
-      return api(`/mantenimientos/${id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ fechaRetorno: hoyISO() }),
-      })
-    }, 'Marcado como devuelto hoy')
   }
 
   async function quitarEnvio() {
@@ -316,8 +307,6 @@ export default function MantenimientoDetalle() {
           ? 'Marca el resultado: resuelto o sin solución.'
           : 'Mantenimiento cerrado. Si hubo gastos, agrégalos en Costos.'
 
-  const accionSiguiente = enviado && !devuelto ? 'Regresó hoy' : ''
-
   return (
     <>
       <div className="page-head">
@@ -340,9 +329,6 @@ export default function MantenimientoDetalle() {
           {fuera && <span className="badge badge-FUERA">Fuera del taller</span>}
           <ResultadoBadge resultado={data.resultado} />
           {cambios && <span className="chip chip-aviso">Sin guardar</span>}
-          <button className="btn btn-primary" onClick={guardar} disabled={guardando}>
-            {guardando ? 'Guardando…' : 'Guardar cambios'}
-          </button>
         </div>
       </div>
 
@@ -353,11 +339,6 @@ export default function MantenimientoDetalle() {
         <div className={`siguiente-paso ${cerrado ? 'completo' : ''}`}>
           <span className="siguiente-marca">{cerrado ? '✓' : '→'}</span>
           <span className="siguiente-texto">{siguiente}</span>
-          {accionSiguiente && (
-            <button className="btn btn-ghost btn-sm" onClick={regresoHoy} disabled={guardando}>
-              {accionSiguiente}
-            </button>
-          )}
         </div>
 
         <Progreso
@@ -427,14 +408,21 @@ export default function MantenimientoDetalle() {
               />
             </div>
 
-            {!listo && (
-              <div className="panel-acciones">
+            <div className="panel-acciones">
+              <button
+                className={`btn ${listo ? 'btn-primary' : 'btn-ghost'}`}
+                onClick={guardar}
+                disabled={guardando}
+              >
+                {guardando ? 'Guardando…' : 'Guardar cambios'}
+              </button>
+              {!listo && (
                 <button className="btn btn-primary" onClick={terminarMantenimiento} disabled={guardando}>
                   Terminar mantenimiento
                 </button>
-                <span className="hint">Después decides si se envió a externo.</span>
-              </div>
-            )}
+              )}
+              {!listo && <span className="hint">Después decides si se envió a externo.</span>}
+            </div>
           </section>
 
           <section className="panel">
@@ -453,6 +441,12 @@ export default function MantenimientoDetalle() {
               onObservaciones={(valor) => set('condicionAntes', valor)}
               onTodoBien={() => todoBien('checklistAntes', 'estadoAntes')}
             />
+
+            <div className="panel-acciones">
+              <button className="btn btn-ghost" onClick={guardar} disabled={guardando}>
+                {guardando ? 'Guardando…' : 'Guardar condición'}
+              </button>
+            </div>
           </section>
         </div>
 
@@ -496,11 +490,6 @@ export default function MantenimientoDetalle() {
                   <span className="muted small">Datos de la salida del equipo.</span>
                 </div>
                 <div className="row-tight">
-                  {fuera && (
-                    <button className="btn btn-ghost btn-sm" onClick={regresoHoy} disabled={guardando}>
-                      Regresó hoy
-                    </button>
-                  )}
                   {enviado && (
                     <button className="btn btn-ghost btn-sm danger" onClick={quitarEnvio}>
                       Quitar envío
@@ -620,14 +609,20 @@ export default function MantenimientoDetalle() {
                 />
               </div>
 
-              {!enviado && (
-                <div className="panel-acciones">
-                  <button className="btn btn-primary" onClick={guardarEnvio} disabled={guardando}>
-                    {guardando ? 'Guardando…' : 'Guardar envío'}
-                  </button>
-                  <span className="hint">Al guardar se habilita el regreso.</span>
-                </div>
-              )}
+              <div className="panel-acciones">
+                <button
+                  className={`btn ${enviado ? 'btn-ghost' : 'btn-primary'}`}
+                  onClick={enviado ? guardar : guardarEnvio}
+                  disabled={guardando}
+                >
+                  {guardando
+                    ? 'Guardando…'
+                    : enviado
+                      ? 'Guardar cambios del envío'
+                      : 'Guardar envío'}
+                </button>
+                {!enviado && <span className="hint">Al guardar se habilita el regreso.</span>}
+              </div>
             </section>
           )}
 
@@ -640,11 +635,6 @@ export default function MantenimientoDetalle() {
                     {enviado ? 'Se habilita después de guardar el envío.' : 'Checklist final del equipo.'}
                   </span>
                 </div>
-                {fuera && (
-                  <button className="btn btn-ghost btn-sm" onClick={regresoHoy}>
-                    Regresó hoy
-                  </button>
-                )}
               </div>
 
               {enviado && (
@@ -688,6 +678,16 @@ export default function MantenimientoDetalle() {
                   onChange={(e) => set('notasRetorno', e.target.value)}
                   placeholder="Qué se reparó, qué quedó pendiente…"
                 />
+              </div>
+
+              <div className="panel-acciones">
+                <button className="btn btn-primary" onClick={guardar} disabled={guardando}>
+                  {guardando
+                    ? 'Guardando…'
+                    : enviado
+                      ? 'Guardar regreso'
+                      : 'Guardar condición final'}
+                </button>
               </div>
             </section>
           )}
@@ -752,7 +752,12 @@ export default function MantenimientoDetalle() {
                 <dt>Total</dt>
                 <dd className="right total-value">{money(total)}</dd>
               </dl>
-              <p className="hint">Recuerda guardar para aplicar los cambios.</p>
+
+              <div className="panel-acciones">
+                <button className="btn btn-primary" onClick={guardar} disabled={guardando}>
+                  {guardando ? 'Guardando…' : 'Guardar costos'}
+                </button>
+              </div>
             </section>
           )}
 
