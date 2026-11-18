@@ -117,6 +117,18 @@ equiposRouter.patch('/:id', async (req, res) => {
   }
 })
 
+/** DELETE /api/equipos/:id — borra el equipo y todo su historial. */
+equiposRouter.delete('/:id', async (req, res) => {
+  const id = Number(req.params.id)
+  try {
+    await prisma.equipo.delete({ where: { id } })
+    res.json({ ok: true })
+  } catch (e: any) {
+    if (e?.code === 'P2025') return res.status(404).json({ error: 'Equipo no encontrado' })
+    throw e
+  }
+})
+
 /** POST /api/equipos/:id/mantenimientos — abre un mantenimiento nuevo. */
 equiposRouter.post('/:id/mantenimientos', async (req, res) => {
   const equipoId = Number(req.params.id)

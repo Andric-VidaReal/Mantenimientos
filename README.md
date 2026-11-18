@@ -100,6 +100,7 @@ los costos. No hay tickets: el historial se arma solo por equipo.
 ```
 GET    /api/equipos?q=                  POST   /api/equipos
 GET    /api/equipos/:id                 PATCH  /api/equipos/:id
+DELETE /api/equipos/:id
 POST   /api/equipos/:id/mantenimientos
 GET    /api/mantenimientos/externos?estado=fuera|retornados|todos
 GET    /api/mantenimientos/destinos

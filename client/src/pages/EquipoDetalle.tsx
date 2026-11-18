@@ -4,6 +4,7 @@ import { api, fecha, money } from '../api'
 import { useApi } from '../hooks'
 import { TIPOS_EQUIPO } from '../constants'
 import ResultadoBadge from '../components/ResultadoBadge'
+import Confirmar from '../components/Confirmar'
 
 export default function EquipoDetalle() {
   const { id } = useParams()
@@ -13,6 +14,8 @@ export default function EquipoDetalle() {
   const [aviso, setAviso] = useState('')
   const [err, setErr] = useState('')
   const [creando, setCreando] = useState(false)
+  const [confirmarBorrado, setConfirmarBorrado] = useState(false)
+  const [borrando, setBorrando] = useState(false)
 
   useEffect(() => {
     if (!data) return
@@ -38,6 +41,18 @@ export default function EquipoDetalle() {
       reload()
     } catch (e: any) {
       setErr(e.message)
+    }
+  }
+
+  async function eliminarEquipo() {
+    setBorrando(true)
+    try {
+      await api(`/equipos/${id}`, { method: 'DELETE' })
+      navigate('/equipos')
+    } catch (e: any) {
+      setErr(e.message)
+      setBorrando(false)
+      setConfirmarBorrado(false)
     }
   }
 
@@ -235,6 +250,25 @@ export default function EquipoDetalle() {
           </section>
         </div>
       </div>
+
+      <div className="zona-peligro">
+        <span>¿Necesitas borrar este equipo?</span>
+        <button className="enlace-peligro" onClick={() => setConfirmarBorrado(true)}>
+          Eliminar equipo…
+        </button>
+      </div>
+
+      <Confirmar
+        abierto={confirmarBorrado}
+        titulo="¿Eliminar este equipo?"
+        mensaje={`Se borrará el equipo ${data.numeroSerie} y todo su historial (${mantenimientos.length} ${
+          mantenimientos.length === 1 ? 'mantenimiento' : 'mantenimientos'
+        }). No se puede deshacer.`}
+        textoConfirmar="Sí, eliminar equipo"
+        ocupado={borrando}
+        onCancelar={() => setConfirmarBorrado(false)}
+        onConfirmar={eliminarEquipo}
+      />
     </>
   )
 }

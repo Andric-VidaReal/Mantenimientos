@@ -6,6 +6,7 @@ import { MEDIOS_ENVIO, MOTIVOS_ENVIO, TAREAS_MANTENIMIENTO, CHECKLIST_EQUIPO } f
 import ResultadoBadge from '../components/ResultadoBadge'
 import Progreso from '../components/Progreso'
 import ChecklistEquipo from '../components/ChecklistEquipo'
+import Confirmar from '../components/Confirmar'
 
 const hoyISO = () => new Date().toISOString().slice(0, 10)
 
@@ -21,6 +22,7 @@ export default function MantenimientoDetalle() {
   const [mostrarCostos, setMostrarCostos] = useState(false)
   const [guardando, setGuardando] = useState(false)
   const [cambios, setCambios] = useState(false)
+  const [confirmarBorrado, setConfirmarBorrado] = useState(false)
 
   const envioRef = useRef<HTMLDivElement>(null)
   const destinoRef = useRef<HTMLInputElement>(null)
@@ -262,12 +264,14 @@ export default function MantenimientoDetalle() {
   }
 
   async function eliminar() {
-    if (!window.confirm('¿Eliminar este mantenimiento? No se puede deshacer.')) return
+    setGuardando(true)
     try {
       await api(`/mantenimientos/${id}`, { method: 'DELETE' })
       navigate(`/equipos/${data.equipoId}`)
     } catch (e: any) {
       setErr(e.message)
+      setGuardando(false)
+      setConfirmarBorrado(false)
     }
   }
 
@@ -780,11 +784,22 @@ export default function MantenimientoDetalle() {
         </div>
       </div>
 
-      <div className="form-actions">
-        <button className="btn btn-ghost danger" onClick={eliminar}>
-          Eliminar mantenimiento
+      <div className="zona-peligro">
+        <span>¿Necesitas borrar este registro?</span>
+        <button className="enlace-peligro" onClick={() => setConfirmarBorrado(true)}>
+          Eliminar mantenimiento…
         </button>
       </div>
+
+      <Confirmar
+        abierto={confirmarBorrado}
+        titulo="¿Eliminar este mantenimiento?"
+        mensaje="Se borrarán las tareas, la condición del equipo, el envío, el regreso y los costos de este registro. No se puede deshacer."
+        textoConfirmar="Sí, eliminar mantenimiento"
+        ocupado={guardando}
+        onCancelar={() => setConfirmarBorrado(false)}
+        onConfirmar={eliminar}
+      />
     </>
   )
 }
