@@ -44,6 +44,10 @@ model Mantenimiento {
   /// EN_PROCESO | RESUELTO | SIN_SOLUCION
   resultado        String    @default("EN_PROCESO")
 
+  /// Flujo del formulario: mantenimiento terminado y si se omitió el envío externo.
+  mantenimientoListo Boolean @default(false)
+  envioOmitido       Boolean @default(false)
+
   /// Seguimiento del proceso (fechas que marcan el avance).
   fechaRevision    DateTime?
   fechaCierre      DateTime?

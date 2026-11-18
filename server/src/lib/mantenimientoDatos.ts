@@ -51,5 +51,9 @@ export function datosMantenimiento(b: any) {
     data.resultado = b.resultado
   }
 
+  for (const field of ['mantenimientoListo', 'envioOmitido']) {
+    if (b[field] !== undefined) data[field] = Boolean(b[field])
+  }
+
   return data
 }

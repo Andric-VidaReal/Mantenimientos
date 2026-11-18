@@ -17,6 +17,8 @@ export default function MantenimientoDetalle() {
   const [form, setForm] = useState<any>(null)
   const [aviso, setAviso] = useState('')
   const [err, setErr] = useState('')
+  const [abrirEnvio, setAbrirEnvio] = useState(false)
+  const [mostrarCostos, setMostrarCostos] = useState(false)
 
   const envioRef = useRef<HTMLDivElement>(null)
   const destinoRef = useRef<HTMLInputElement>(null)
@@ -33,6 +35,8 @@ export default function MantenimientoDetalle() {
       estadoDespues: data.estadoDespues ?? '',
       checklistAntes: data.checklistAntes ?? {},
       checklistDespues: data.checklistDespues ?? {},
+      mantenimientoListo: Boolean(data.mantenimientoListo),
+      envioOmitido: Boolean(data.envioOmitido),
       enviadoA: data.enviadoA ?? '',
       motivoEnvio: data.motivoEnvio ?? '',
       medioEnvio: data.medioEnvio ?? '',
@@ -107,11 +111,12 @@ export default function MantenimientoDetalle() {
     }
   }
 
-  function guardarFormulario() {
+  function guardarFormulario(extra: any = {}) {
     return api(`/mantenimientos/${id}`, {
       method: 'PATCH',
       body: JSON.stringify({
         ...form,
+        ...extra,
         fechaEnvio: form.fechaEnvio || null,
         fechaEstimadaRetorno: form.fechaEstimadaRetorno || null,
         fechaRetorno: form.fechaRetorno || null,
@@ -124,6 +129,13 @@ export default function MantenimientoDetalle() {
 
   function guardar() {
     ejecutar(guardarFormulario, 'Cambios guardados')
+  }
+
+  function terminarMantenimiento() {
+    ejecutar(async () => {
+      set('mantenimientoListo', true)
+      return guardarFormulario({ mantenimientoListo: true })
+    }, 'Mantenimiento terminado')
   }
 
   function marcarRevision() {
@@ -145,9 +157,30 @@ export default function MantenimientoDetalle() {
   }
 
   function irAEnvio() {
+    if (!data.mantenimientoListo) {
+      avisar('Primero termina el mantenimiento')
+      return
+    }
+    setAbrirEnvio(true)
     if (!form.fechaEnvio) set('fechaEnvio', hoyISO())
-    envioRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    window.setTimeout(() => destinoRef.current?.focus(), 350)
+    window.setTimeout(() => {
+      envioRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      destinoRef.current?.focus()
+    }, 120)
+  }
+
+  function omitirEnvio() {
+    ejecutar(async () => {
+      set('envioOmitido', true)
+      return guardarFormulario({ envioOmitido: true })
+    }, 'Sin envío externo')
+  }
+
+  function deshacerOmision() {
+    ejecutar(async () => {
+      set('envioOmitido', false)
+      return guardarFormulario({ envioOmitido: false })
+    }, 'Puedes agregar el envío')
   }
 
   function regresoHoy() {
@@ -177,10 +210,14 @@ export default function MantenimientoDetalle() {
           fechaEstimadaRetorno: null,
           fechaRetorno: null,
           recibidoPor: null,
+          condicionAntes: null,
+          condicionDespues: null,
           notasEnvio: null,
           notasRetorno: null,
+          envioOmitido: false,
         }),
       })
+      setAbrirEnvio(false)
       avisar('Envío eliminado')
       reload()
     } catch (e: any) {
@@ -207,10 +244,22 @@ export default function MantenimientoDetalle() {
     Number(form.costoRepuestos || 0) +
     Number(form.costoEnvio || 0)
 
+  const listo = Boolean(data.mantenimientoListo)
   const enviado = Boolean(data.fechaEnvio)
-  const fuera = Boolean(
-    data.resultado === 'EN_PROCESO' && data.fechaEnvio && !data.fechaRetorno,
-  )
+  const devuelto = Boolean(data.fechaRetorno)
+  const cerrado = data.resultado !== 'EN_PROCESO'
+  const omitido = Boolean(data.envioOmitido)
+  const fuera = Boolean(data.resultado === 'EN_PROCESO' && enviado && !devuelto)
+
+  // El envío es opcional: solo se ofrece cuando el mantenimiento ya terminó.
+  const verFormularioEnvio = listo && (abrirEnvio || enviado)
+  const mostrarEntrega = listo && (enviado || omitido)
+  const puedeCostos = cerrado || devuelto || (listo && omitido && !enviado)
+  const hayCostos =
+    Number(form.costoManoObra || 0) > 0 ||
+    Number(form.costoRepuestos || 0) > 0 ||
+    Number(form.costoEnvio || 0) > 0
+  const verCostos = (puedeCostos && (mostrarCostos || hayCostos)) || hayCostos
 
   return (
     <>
@@ -252,6 +301,7 @@ export default function MantenimientoDetalle() {
           fuera={fuera}
           fechaEnvio={data.fechaEnvio}
           fechaRetorno={data.fechaRetorno}
+          puedeEnviar={listo}
           onRevision={marcarRevision}
           onEnviar={irAEnvio}
           onResultado={marcarResultado}
@@ -261,7 +311,10 @@ export default function MantenimientoDetalle() {
       <div className="detail-grid">
         <div className="stack-lg">
           <section className="panel">
-            <h2>Trabajo realizado</h2>
+            <div className="panel-head">
+              <h2>Trabajo realizado</h2>
+              {listo && <span className="chip chip-active">Mantenimiento terminado ✓</span>}
+            </div>
 
             <div className="field">
               <label>Fecha del mantenimiento</label>
@@ -332,28 +385,249 @@ export default function MantenimientoDetalle() {
                 placeholder="Cualquier detalle adicional"
               />
             </div>
+
+            {!listo && (
+              <div className="panel-acciones">
+                <button className="btn btn-primary" onClick={terminarMantenimiento}>
+                  Terminar mantenimiento
+                </button>
+                <span className="hint">Después decides si se envió a externo.</span>
+              </div>
+            )}
           </section>
 
           <section className="panel">
             <div className="panel-head">
-              <h2>Condición del equipo</h2>
+              <h2>Condición al recibir</h2>
               <span className="muted small">Marca cada componente con un clic.</span>
             </div>
 
-            <div className="condicion-grid">
-              <ChecklistEquipo
-                titulo="Al recibir / antes de enviar"
-                estado={form.estadoAntes}
-                onEstado={(valor) => set('estadoAntes', valor)}
-                checklist={form.checklistAntes ?? {}}
-                onItem={(item, valor) => marcarItem('checklistAntes', item, valor)}
-                observaciones={form.condicionAntes}
-                onObservaciones={(valor) => set('condicionAntes', valor)}
-                onTodoBien={() => todoBien('checklistAntes', 'estadoAntes')}
-              />
+            <ChecklistEquipo
+              titulo="Cómo llegó el equipo"
+              estado={form.estadoAntes}
+              onEstado={(valor) => set('estadoAntes', valor)}
+              checklist={form.checklistAntes ?? {}}
+              onItem={(item, valor) => marcarItem('checklistAntes', item, valor)}
+              observaciones={form.condicionAntes}
+              onObservaciones={(valor) => set('condicionAntes', valor)}
+              onTodoBien={() => todoBien('checklistAntes', 'estadoAntes')}
+            />
+          </section>
+        </div>
+
+        <div className="stack-lg">
+          {listo && !enviado && !omitido && !abrirEnvio && (
+            <section className="panel panel-opcional">
+              <h2>Envío a externo</h2>
+              <p className="muted small">
+                Solo si el equipo tuvo que salir del taller. Si no, puedes continuar sin enviarlo.
+              </p>
+              <div className="panel-acciones">
+                <button className="btn btn-primary" onClick={() => { setAbrirEnvio(true); if (!form.fechaEnvio) set('fechaEnvio', hoyISO()) }}>
+                  Sí, se envió
+                </button>
+                <button className="btn btn-ghost" onClick={omitirEnvio}>
+                  No se envió
+                </button>
+              </div>
+            </section>
+          )}
+
+          {omitido && !enviado && (
+            <section className="panel">
+              <div className="panel-head">
+                <div>
+                  <h2>Sin envío externo</h2>
+                  <span className="muted small">Se trabajó solo en el taller.</span>
+                </div>
+                <button className="btn btn-ghost btn-sm" onClick={deshacerOmision}>
+                  Sí se envió
+                </button>
+              </div>
+            </section>
+          )}
+
+          {verFormularioEnvio && (
+            <section className="panel" ref={envioRef}>
+              <div className="panel-head">
+                <div>
+                  <h2>Envío a externo</h2>
+                  <span className="muted small">Datos de la salida del equipo.</span>
+                </div>
+                <div className="row-tight">
+                  {fuera && (
+                    <button className="btn btn-ghost btn-sm" onClick={regresoHoy}>
+                      Regresó hoy
+                    </button>
+                  )}
+                  {enviado && (
+                    <button className="btn btn-ghost btn-sm danger" onClick={quitarEnvio}>
+                      Quitar envío
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="field">
+                <label>Dónde se envió</label>
+                <input
+                  ref={destinoRef}
+                  list="destinos-externos"
+                  value={form.enviadoA}
+                  onChange={(e) => set('enviadoA', e.target.value)}
+                  placeholder="Taller, laboratorio o proveedor"
+                />
+                <datalist id="destinos-externos">
+                  {(destinos ?? []).map((d) => (
+                    <option key={d} value={d} />
+                  ))}
+                </datalist>
+              </div>
+
+              <div className="grid-2">
+                <div className="field">
+                  <label>Motivo del envío</label>
+                  <select
+                    value={form.motivoEnvio}
+                    onChange={(e) => set('motivoEnvio', e.target.value)}
+                  >
+                    <option value="">Sin especificar</option>
+                    {MOTIVOS_ENVIO.map((m) => (
+                      <option key={m}>{m}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="field">
+                  <label>Cómo se envió</label>
+                  <select
+                    value={form.medioEnvio}
+                    onChange={(e) => set('medioEnvio', e.target.value)}
+                  >
+                    <option value="">Sin especificar</option>
+                    {MEDIOS_ENVIO.map((m) => (
+                      <option key={m}>{m}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid-2">
+                <div className="field">
+                  <label>Fecha de envío</label>
+                  <input
+                    type="date"
+                    value={form.fechaEnvio}
+                    onChange={(e) => set('fechaEnvio', e.target.value)}
+                  />
+                </div>
+                <div className="field">
+                  <label>Regreso estimado</label>
+                  <input
+                    type="date"
+                    value={form.fechaEstimadaRetorno}
+                    onChange={(e) => set('fechaEstimadaRetorno', e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="grid-2">
+                <div className="field">
+                  <label>Número de guía</label>
+                  <input
+                    value={form.guia}
+                    onChange={(e) => set('guia', e.target.value)}
+                    placeholder="Opcional"
+                  />
+                </div>
+                <div className="field">
+                  <label>Lo llevó</label>
+                  <input
+                    value={form.responsableEnvio}
+                    onChange={(e) => set('responsableEnvio', e.target.value)}
+                    placeholder="Quién lo envió"
+                  />
+                </div>
+              </div>
+
+              <div className="field">
+                <label>Quién lo recibe allá</label>
+                <div className="input-con-boton">
+                  <input
+                    value={form.receptor}
+                    onChange={(e) => set('receptor', e.target.value)}
+                    placeholder="Persona o área en el taller externo"
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => set('receptor', form.receptor === 'N/A' ? '' : 'N/A')}
+                  >
+                    N/A
+                  </button>
+                </div>
+                <p className="hint">Usa N/A si no sabes quién lo tiene.</p>
+              </div>
+
+              <div className="field">
+                <label>Notas del envío</label>
+                <textarea
+                  rows={2}
+                  value={form.notasEnvio}
+                  onChange={(e) => set('notasEnvio', e.target.value)}
+                  placeholder="Instrucciones, acuerdos, presupuesto…"
+                />
+              </div>
+
+              {!enviado && (
+                <div className="panel-acciones">
+                  <button className="btn btn-primary" onClick={guardar}>
+                    Guardar envío
+                  </button>
+                  <span className="hint">Al guardar se habilita el regreso.</span>
+                </div>
+              )}
+            </section>
+          )}
+
+          {mostrarEntrega && (
+            <section className="panel">
+              <div className="panel-head">
+                <div>
+                  <h2>{enviado ? 'Regreso del externo' : 'Condición al entregar'}</h2>
+                  <span className="muted small">
+                    {enviado ? 'Se habilita después de guardar el envío.' : 'Checklist final del equipo.'}
+                  </span>
+                </div>
+                {fuera && (
+                  <button className="btn btn-ghost btn-sm" onClick={regresoHoy}>
+                    Regresó hoy
+                  </button>
+                )}
+              </div>
+
+              {enviado && (
+                <div className="grid-2">
+                  <div className="field">
+                    <label>Fecha de regreso</label>
+                    <input
+                      type="date"
+                      value={form.fechaRetorno}
+                      onChange={(e) => set('fechaRetorno', e.target.value)}
+                    />
+                  </div>
+                  <div className="field">
+                    <label>Recibido por</label>
+                    <input
+                      value={form.recibidoPor}
+                      onChange={(e) => set('recibidoPor', e.target.value)}
+                      placeholder="Quién lo recibió"
+                    />
+                  </div>
+                </div>
+              )}
 
               <ChecklistEquipo
-                titulo="Al regresar / al entregar"
+                titulo={enviado ? 'Cómo regresó' : 'Cómo se entregó'}
                 estado={form.estadoDespues}
                 onEstado={(valor) => set('estadoDespues', valor)}
                 checklist={form.checklistDespues ?? {}}
@@ -362,207 +636,82 @@ export default function MantenimientoDetalle() {
                 onObservaciones={(valor) => set('condicionDespues', valor)}
                 onTodoBien={() => todoBien('checklistDespues', 'estadoDespues')}
               />
-            </div>
-          </section>
-        </div>
 
-        <div className="stack-lg">
-          <section className="panel" ref={envioRef}>
-            <div className="panel-head">
-              <div>
-                <h2>Envío a externo</h2>
-                <span className="muted small">
-                  La condición antes y después se marca en “Condición del equipo”.
-                </span>
+              <div className="field">
+                <label>Notas del {enviado ? 'retorno' : 'cierre'}</label>
+                <textarea
+                  rows={2}
+                  value={form.notasRetorno}
+                  onChange={(e) => set('notasRetorno', e.target.value)}
+                  placeholder="Qué se reparó, qué quedó pendiente…"
+                />
               </div>
-              <div className="row-tight">
-                {fuera && (
-                  <button className="btn btn-ghost btn-sm" onClick={regresoHoy}>
-                    Regresó hoy
-                  </button>
-                )}
+            </section>
+          )}
+
+          {puedeCostos && !verCostos && (
+            <section className="panel panel-opcional">
+              <div className="panel-head">
+                <div>
+                  <h2>Costos</h2>
+                  <span className="muted small">Opcional. Agrégalos solo si hubo gasto.</span>
+                </div>
+                <button className="btn btn-ghost btn-sm" onClick={() => setMostrarCostos(true)}>
+                  Agregar costos
+                </button>
+              </div>
+            </section>
+          )}
+
+          {verCostos && (
+            <section className="panel">
+              <div className="panel-head">
+                <h2>Costos</h2>
+                <span className="muted small">Opcional.</span>
+              </div>
+
+              <div className="costos-grid">
+                <div className="field">
+                  <label>Mano de obra</label>
+                  <input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    value={form.costoManoObra}
+                    onChange={(e) => set('costoManoObra', e.target.value)}
+                  />
+                </div>
+                <div className="field">
+                  <label>Repuestos</label>
+                  <input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    value={form.costoRepuestos}
+                    onChange={(e) => set('costoRepuestos', e.target.value)}
+                  />
+                </div>
                 {enviado && (
-                  <button className="btn btn-ghost btn-sm danger" onClick={quitarEnvio}>
-                    Quitar envío
-                  </button>
+                  <div className="field">
+                    <label>Costo del envío</label>
+                    <input
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      value={form.costoEnvio}
+                      onChange={(e) => set('costoEnvio', e.target.value)}
+                    />
+                  </div>
                 )}
               </div>
-            </div>
 
-            <div className="field">
-              <label>Dónde se envió</label>
-              <input
-                ref={destinoRef}
-                list="destinos-externos"
-                value={form.enviadoA}
-                onChange={(e) => set('enviadoA', e.target.value)}
-                placeholder="Taller, laboratorio o proveedor"
-              />
-              <datalist id="destinos-externos">
-                {(destinos ?? []).map((d) => (
-                  <option key={d} value={d} />
-                ))}
-              </datalist>
-            </div>
-
-            <div className="grid-2">
-              <div className="field">
-                <label>Motivo del envío</label>
-                <select
-                  value={form.motivoEnvio}
-                  onChange={(e) => set('motivoEnvio', e.target.value)}
-                >
-                  <option value="">Sin especificar</option>
-                  {MOTIVOS_ENVIO.map((m) => (
-                    <option key={m}>{m}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="field">
-                <label>Cómo se envió</label>
-                <select
-                  value={form.medioEnvio}
-                  onChange={(e) => set('medioEnvio', e.target.value)}
-                >
-                  <option value="">Sin especificar</option>
-                  {MEDIOS_ENVIO.map((m) => (
-                    <option key={m}>{m}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="grid-2">
-              <div className="field">
-                <label>Fecha de envío</label>
-                <input
-                  type="date"
-                  value={form.fechaEnvio}
-                  onChange={(e) => set('fechaEnvio', e.target.value)}
-                />
-              </div>
-              <div className="field">
-                <label>Regreso estimado</label>
-                <input
-                  type="date"
-                  value={form.fechaEstimadaRetorno}
-                  onChange={(e) => set('fechaEstimadaRetorno', e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div className="grid-2">
-              <div className="field">
-                <label>Número de guía</label>
-                <input
-                  value={form.guia}
-                  onChange={(e) => set('guia', e.target.value)}
-                  placeholder="Opcional"
-                />
-              </div>
-              <div className="field">
-                <label>Lo llevó</label>
-                <input
-                  value={form.responsableEnvio}
-                  onChange={(e) => set('responsableEnvio', e.target.value)}
-                  placeholder="Quién lo envió"
-                />
-              </div>
-            </div>
-
-            <div className="field">
-              <label>Quién lo recibe allá</label>
-              <input
-                value={form.receptor}
-                onChange={(e) => set('receptor', e.target.value)}
-                placeholder="Persona o área en el taller externo"
-              />
-            </div>
-
-            <div className="field">
-              <label>Notas del envío</label>
-              <textarea
-                rows={2}
-                value={form.notasEnvio}
-                onChange={(e) => set('notasEnvio', e.target.value)}
-                placeholder="Instrucciones, acuerdos, presupuesto…"
-              />
-            </div>
-
-            <div className="bloque-titulo">Regreso</div>
-
-            <div className="grid-2">
-              <div className="field">
-                <label>Fecha de regreso</label>
-                <input
-                  type="date"
-                  value={form.fechaRetorno}
-                  onChange={(e) => set('fechaRetorno', e.target.value)}
-                />
-              </div>
-              <div className="field">
-                <label>Recibido por</label>
-                <input
-                  value={form.recibidoPor}
-                  onChange={(e) => set('recibidoPor', e.target.value)}
-                  placeholder="Quién lo recibió"
-                />
-              </div>
-            </div>
-
-            <div className="field">
-              <label>Notas del retorno</label>
-              <textarea
-                rows={2}
-                value={form.notasRetorno}
-                onChange={(e) => set('notasRetorno', e.target.value)}
-                placeholder="Qué se reparó, qué quedó pendiente…"
-              />
-            </div>
-
-            <div className="field">
-              <label>Costo del envío</label>
-              <input
-                type="number"
-                min={0}
-                step="0.01"
-                value={form.costoEnvio}
-                onChange={(e) => set('costoEnvio', e.target.value)}
-                className="w-small"
-              />
-            </div>
-          </section>
-
-          <section className="panel">
-            <h2>Costos</h2>
-            <div className="field">
-              <label>Mano de obra</label>
-              <input
-                type="number"
-                min={0}
-                step="0.01"
-                value={form.costoManoObra}
-                onChange={(e) => set('costoManoObra', e.target.value)}
-              />
-            </div>
-            <div className="field">
-              <label>Repuestos</label>
-              <input
-                type="number"
-                min={0}
-                step="0.01"
-                value={form.costoRepuestos}
-                onChange={(e) => set('costoRepuestos', e.target.value)}
-              />
-            </div>
-            <dl className="data-list">
-              <dt>Envío</dt>
-              <dd className="right">{money(Number(form.costoEnvio || 0))}</dd>
-              <dt className="total-label">Total</dt>
-              <dd className="right total-value">{money(total)}</dd>
-            </dl>
-            <p className="hint">Recuerda guardar para aplicar los cambios.</p>
-          </section>
+              <dl className="data-list">
+                <dt>Total</dt>
+                <dd className="right total-value">{money(total)}</dd>
+              </dl>
+              <p className="hint">Recuerda guardar para aplicar los cambios.</p>
+            </section>
+          )}
 
           <section className="panel">
             <h2>Equipo</h2>

@@ -10,6 +10,7 @@ type Props = {
   fuera: boolean
   fechaEnvio?: string | null
   fechaRetorno?: string | null
+  puedeEnviar?: boolean
   onRevision: () => void
   onEnviar: () => void
   onResultado: (resultado: string) => void
@@ -29,6 +30,7 @@ export default function Progreso({
   fuera,
   fechaEnvio,
   fechaRetorno,
+  puedeEnviar = true,
   onRevision,
   onEnviar,
   onResultado,
@@ -71,11 +73,17 @@ export default function Progreso({
         </li>
 
         <li className={`paso ${enviado ? (fuera ? 'actual rama' : 'hecho') : 'pendiente'}`}>
-          <button type="button" className="paso-boton" onClick={onEnviar}>
+          <button
+            type="button"
+            className="paso-boton"
+            onClick={onEnviar}
+            disabled={!puedeEnviar}
+            title={puedeEnviar ? 'Enviar a externo' : 'Primero termina el mantenimiento'}
+          >
             <span className="paso-punto">{enviado ? (fuera ? '→' : '✓') : '3'}</span>
             <span className="paso-label">Enviado a externo</span>
             <span className="paso-fecha">
-              {enviado ? corta(fechaEnvio) : 'opcional'}
+              {enviado ? corta(fechaEnvio) : puedeEnviar ? 'opcional' : 'al terminar'}
             </span>
           </button>
           <span className={`paso-linea ${cerrado ? 'hecho' : ''}`} />

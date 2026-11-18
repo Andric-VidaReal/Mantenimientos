@@ -9,6 +9,8 @@ export interface Mantenimiento {
   pendiente?: string | null
   solucion?: string | null
   resultado: Resultado
+  mantenimientoListo?: boolean
+  envioOmitido?: boolean
   fechaRevision?: string | null
   fechaCierre?: string | null
   tareas?: string[]

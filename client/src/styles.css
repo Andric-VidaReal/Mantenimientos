@@ -569,6 +569,43 @@ label {
   margin-top: 6px;
 }
 
+.panel-opcional {
+  border-style: dashed;
+  background: #fbfcff;
+}
+
+.panel-opcional p {
+  margin: 0 0 12px;
+}
+
+.panel-acciones {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.panel-acciones .hint {
+  margin-top: 0;
+}
+
+.input-con-boton {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.input-con-boton input {
+  flex: 1;
+}
+
+.costos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0 14px;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -887,6 +924,16 @@ label {
 
 .paso-estatico {
   cursor: default;
+}
+
+.paso-boton:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.paso-boton:disabled:hover .paso-punto {
+  border-color: #e4e7ee;
+  color: #98a2b3;
 }
 
 .paso-punto {

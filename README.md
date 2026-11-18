@@ -15,12 +15,15 @@ Funciona **local**: la base de datos es un archivo SQLite, sin servidores ni cue
   puertos, encendido, batería y cargador se marcan como *Bien*, *Detalle*, *Mal* o *N/A*, antes
   y después del trabajo. Hay un botón “Todo bien” y un campo breve de observaciones.
 - **Solución aplicada** y resultado: *En revisión*, *Resuelto* o *Sin solución*.
-- **Envío a externo.** Menú propio con destino (sugiere talleres usados antes), motivo, cómo se
-  envió, guía, quién lo llevó, quién lo recibe, fechas de salida/regreso estimado/regreso real,
-  notas de envío y retorno, y costo.
+- **Envío a externo opcional.** Primero se termina el mantenimiento; solo entonces aparece la
+  opción de enviarlo. Destino (sugiere talleres usados antes), motivo, cómo se envió, guía, quién
+  lo llevó, quién lo recibe (o **N/A** si no se sabe), fechas de salida y regreso estimado.
+- **Regreso.** Se habilita cuando el envío ya está guardado: fecha de regreso, quién lo recibió,
+  checklist de cómo volvió y notas. Si el equipo no salió, solo se marca la condición al entregar.
 - **Página Externos.** Lista de equipos enviados, con filtros *Fuera del taller*, *Retornados* y
   *Todos*, días transcurridos y estado.
-- **Costos.** Mano de obra, repuestos y envío; el total se calcula solo.
+- **Costos opcionales.** Se muestran al cerrar el flujo (resultado, regreso o mantenimiento sin
+  envío). Mano de obra, repuestos y envío; solo se llenan si hubo gasto.
 - **Checklist de avance.** Cuatro etapas con fecha: *Recibido* → *En revisión* → *Enviado a
   externo* (opcional) → *Resultado*. Se marca con un clic y se puede reabrir.
 - **Panel** con equipos registrados, mantenimientos en curso, equipos fuera del taller y costos
