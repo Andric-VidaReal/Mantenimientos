@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// Equipo identificado por su número de serie. Es la ficha principal del sistema.
+model Equipo {
+  id             Int             @id @default(autoincrement())
+  numeroSerie    String          @unique
+  tipo           String          @default("Laptop")
+  marca          String?
+  modelo         String?
+  notas          String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  mantenimientos Mantenimiento[]
+}
+
+/// Una intervención sobre el equipo. El equipo acumula su historial aquí.
+model Mantenimiento {
+  id               Int       @id @default(autoincrement())
+  equipoId         Int
+  equipo           Equipo    @relation(fields: [equipoId], references: [id], onDelete: Cascade)
+  fecha            DateTime  @default(now())
+
+  /// Qué se le hizo y qué quedó pendiente.
+  trabajoRealizado String?
+  pendiente        String?
+  solucion         String?
+
+  /// Checklist del trabajo (JSON con las tareas marcadas).
+  tareas           String?
+
+  /// Condición del equipo antes/después y checklist por componente (JSON).
+  estadoAntes      String?
+  estadoDespues    String?
+  checklistAntes   String?
+  checklistDespues String?
+
+  /// EN_PROCESO | RESUELTO | SIN_SOLUCION
+  resultado        String    @default("EN_PROCESO")
+
+  /// Flujo del formulario: mantenimiento terminado y si se omitió el envío externo.
+  mantenimientoListo Boolean @default(false)
+  envioOmitido       Boolean @default(false)
+
+  /// Seguimiento del proceso (fechas que marcan el avance).
+  fechaRevision    DateTime?
+  fechaCierre      DateTime?
+
+  /// Envío a un taller o laboratorio externo.
+  enviadoA         String?
+  motivoEnvio      String?
+  medioEnvio       String?
+  guia             String?
+  responsableEnvio String?
+  receptor         String?
+  fechaEnvio       DateTime?
+  fechaEstimadaRetorno DateTime?
+  fechaRetorno     DateTime?
+  recibidoPor      String?
+  condicionAntes   String?
+  condicionDespues String?
+  notasEnvio       String?
+  notasRetorno     String?
+
+  costoManoObra    Float     @default(0)
+  costoRepuestos   Float     @default(0)
+  costoEnvio       Float     @default(0)
+
+  notas            String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([equipoId])
+  @@index([resultado])
+}
