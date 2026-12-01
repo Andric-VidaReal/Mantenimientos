@@ -1,164 +1,133 @@
-import { useEffect, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useApi } from '../hooks'
 import { api, fecha, money } from '../api'
-import { TIPOS_EQUIPO } from '../constants'
 import ResultadoBadge from '../components/ResultadoBadge'
 
-const vacio = { numeroSerie: '', tipo: 'Laptop', marca: '', modelo: '' }
+function EstadoBadge({ estado }: { estado: any }) {
+  if (!estado) return <span className="muted">—</span>
+  return (
+    <span className="estado-badge" style={{ borderColor: `${estado.color}55`, background: `${estado.color}14` }}>
+      <span className="punto-color" style={{ background: estado.color }} />
+      {estado.nombre}
+    </span>
+  )
+}
 
 export default function Equipos() {
-  const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? ''
 
   const [texto, setTexto] = useState(q)
-  const [mostrarForm, setMostrarForm] = useState(params.get('nuevo') === '1')
-  const [nuevo, setNuevo] = useState(vacio)
-  const [errNuevo, setErrNuevo] = useState('')
-  const [guardando, setGuardando] = useState(false)
+  const [estadoId, setEstadoId] = useState('')
+  const [categoriaId, setCategoriaId] = useState('')
+  const [localizacionId, setLocalizacionId] = useState('')
 
-  const { data, loading, error } = useApi<any[]>(`/equipos?q=${encodeURIComponent(q)}`)
+  const [estados, setEstados] = useState<any[]>([])
+  const [categorias, setCategorias] = useState<any[]>([])
+  const [localizaciones, setLocalizaciones] = useState<any[]>([])
 
   useEffect(() => {
     setTexto(q)
   }, [q])
 
+  useEffect(() => {
+    Promise.all([
+      api<any[]>('/estados').catch(() => []),
+      api<any[]>('/categorias').catch(() => []),
+      api<any[]>('/localizaciones').catch(() => []),
+    ]).then(([e, c, l]) => {
+      setEstados(e)
+      setCategorias(c)
+      setLocalizaciones(l)
+    })
+  }, [])
+
+  const consulta = useMemo(() => {
+    const p = new URLSearchParams()
+    if (q) p.set('q', q)
+    if (estadoId) p.set('estadoId', estadoId)
+    if (categoriaId) p.set('categoriaId', categoriaId)
+    if (localizacionId) p.set('localizacionId', localizacionId)
+    const s = p.toString()
+    return `/equipos${s ? `?${s}` : ''}`
+  }, [q, estadoId, categoriaId, localizacionId])
+
+  const { data, loading, error } = useApi<any[]>(consulta)
+
   function buscar(e: React.FormEvent) {
     e.preventDefault()
-    const valor = texto.trim()
-    setMostrarForm(false)
-    setParams(valor ? { q: valor } : {})
+    setParams(texto.trim() ? { q: texto.trim() } : {})
   }
 
   function limpiar() {
     setTexto('')
+    setEstadoId('')
+    setCategoriaId('')
+    setLocalizacionId('')
     setParams({})
   }
 
-  function alternarFormulario() {
-    const abrir = !mostrarForm
-    setMostrarForm(abrir)
-    setErrNuevo('')
-    setParams((prev) => {
-      const siguiente = new URLSearchParams(prev)
-      if (abrir) siguiente.set('nuevo', '1')
-      else siguiente.delete('nuevo')
-      return siguiente
-    })
-  }
-
-  async function crearEquipo(e: React.FormEvent) {
-    e.preventDefault()
-    if (!nuevo.numeroSerie.trim()) {
-      setErrNuevo('Escribe el número de serie')
-      return
-    }
-    setGuardando(true)
-    setErrNuevo('')
-    try {
-      const equipo = await api<any>('/equipos', {
-        method: 'POST',
-        body: JSON.stringify(nuevo),
-      })
-      navigate(`/equipos/${equipo.id}`)
-    } catch (err: any) {
-      setErrNuevo(err.message)
-      setGuardando(false)
-    }
-  }
+  const hayFiltros = Boolean(q || estadoId || categoriaId || localizacionId)
 
   return (
     <>
       <div className="page-head">
         <div>
           <h1>Equipos</h1>
-          <p className="sub">Cada equipo se identifica por su número de serie y guarda su historial.</p>
+          <p className="sub">
+            Inventario completo. Cada equipo conserva su ficha, su ubicación y su historial.
+          </p>
         </div>
-        <button className="btn btn-primary" onClick={alternarFormulario}>
-          {mostrarForm ? 'Cerrar' : '+ Nuevo equipo'}
-        </button>
+        <Link to="/equipos/nuevo" className="btn btn-primary">
+          + Nuevo equipo
+        </Link>
       </div>
 
-      {mostrarForm && (
-        <section className="panel">
-          <div className="panel-head">
-            <h2>Nuevo equipo</h2>
-            <span className="muted small">Solo el número de serie es obligatorio.</span>
-          </div>
-          <form onSubmit={crearEquipo}>
-            <div className="grid-2">
-              <div className="field">
-                <label>Número de serie *</label>
-                <input
-                  className="mono"
-                  autoFocus
-                  value={nuevo.numeroSerie}
-                  onChange={(e) => setNuevo({ ...nuevo, numeroSerie: e.target.value })}
-                  placeholder="Ej. DL-5420-7712"
-                />
-              </div>
-              <div className="field">
-                <label>Qué es</label>
-                <select
-                  value={nuevo.tipo}
-                  onChange={(e) => setNuevo({ ...nuevo, tipo: e.target.value })}
-                >
-                  {TIPOS_EQUIPO.map((t) => (
-                    <option key={t}>{t}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="field">
-                <label>Marca</label>
-                <input
-                  value={nuevo.marca}
-                  onChange={(e) => setNuevo({ ...nuevo, marca: e.target.value })}
-                  placeholder="Opcional"
-                />
-              </div>
-              <div className="field">
-                <label>Modelo</label>
-                <input
-                  value={nuevo.modelo}
-                  onChange={(e) => setNuevo({ ...nuevo, modelo: e.target.value })}
-                  placeholder="Opcional"
-                />
-              </div>
-            </div>
-            {errNuevo && <div className="alert">{errNuevo}</div>}
-            <div className="form-actions">
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={alternarFormulario}
-              >
-                Cancelar
-              </button>
-              <button type="submit" className="btn btn-primary" disabled={guardando}>
-                {guardando ? 'Guardando…' : 'Guardar equipo'}
-              </button>
-            </div>
-          </form>
-        </section>
-      )}
-
-      <div className="toolbar">
+      <div className="filtros">
         <form className="search inline" onSubmit={buscar}>
           <input
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
-            placeholder="Buscar por número de serie, tipo, marca o modelo…"
+            placeholder="Etiqueta, número de serie, modelo, persona…"
           />
           <button className="btn btn-ghost" type="submit">
             Buscar
           </button>
-          {q && (
-            <button className="btn btn-ghost" type="button" onClick={limpiar}>
-              Limpiar
-            </button>
-          )}
         </form>
+
+        <select value={estadoId} onChange={(e) => setEstadoId(e.target.value)}>
+          <option value="">Todos los estados</option>
+          {estados.map((e) => (
+            <option key={e.id} value={e.id}>
+              {e.nombre}
+            </option>
+          ))}
+        </select>
+
+        <select value={categoriaId} onChange={(e) => setCategoriaId(e.target.value)}>
+          <option value="">Todas las categorías</option>
+          {categorias.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.nombre}
+            </option>
+          ))}
+        </select>
+
+        <select value={localizacionId} onChange={(e) => setLocalizacionId(e.target.value)}>
+          <option value="">Todas las localizaciones</option>
+          {localizaciones.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.nombre}
+            </option>
+          ))}
+        </select>
+
+        {hayFiltros && (
+          <button className="btn btn-ghost btn-sm" onClick={limpiar} type="button">
+            Limpiar filtros
+          </button>
+        )}
       </div>
 
       {error && <div className="alert">{error}</div>}
@@ -168,21 +137,24 @@ export default function Equipos() {
           <div className="empty">Cargando equipos…</div>
         ) : !data?.length ? (
           <div className="empty">
-            {q
-              ? `No se encontraron equipos para “${q}”.`
-              : 'Todavía no hay equipos. Registra el primero con su número de serie.'}
+            {hayFiltros
+              ? 'Ningún equipo coincide con los filtros.'
+              : 'Todavía no hay equipos. Crea el primero con “Nuevo equipo”.'}
           </div>
         ) : (
           <div className="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Número de serie</th>
-                  <th>Qué es</th>
-                  <th>Marca / modelo</th>
+                  <th>Etiqueta</th>
+                  <th>Equipo</th>
+                  <th>N.º de serie</th>
+                  <th>Categoría</th>
+                  <th>Estado</th>
+                  <th>Asignado a</th>
+                  <th>Localización</th>
                   <th className="right">Mant.</th>
                   <th>Último</th>
-                  <th>Resultado</th>
                   <th className="right">Costo</th>
                 </tr>
               </thead>
@@ -196,22 +168,28 @@ export default function Equipos() {
                     <tr key={e.id}>
                       <td>
                         <Link className="link-strong mono" to={`/equipos/${e.id}`}>
-                          {e.numeroSerie}
+                          {e.etiqueta || e.numeroSerie}
                         </Link>
                       </td>
-                      <td>{e.tipo}</td>
                       <td>
-                        <span className="muted">
-                          {[e.marca, e.modelo].filter(Boolean).join(' ') || '—'}
+                        <span className="strong">
+                          {[e.marca, e.modelo].filter(Boolean).join(' ') || e.tipo || '—'}
                         </span>
                       </td>
+                      <td className="mono muted">{e.numeroSerie}</td>
+                      <td>{e.categoria?.nombre ?? e.tipo ?? '—'}</td>
+                      <td>
+                        <EstadoBadge estado={e.estado} />
+                      </td>
+                      <td>{e.asignadoUsuario?.nombre ?? e.asignadoLocalizacion?.nombre ?? '—'}</td>
+                      <td>{e.localizacion?.nombre ?? '—'}</td>
                       <td className="right">{e.cantidad}</td>
-                      <td>{e.ultimo ? fecha(e.ultimo.fecha) : '—'}</td>
                       <td>
                         {e.ultimo ? (
                           <span className="row-tight">
                             {fuera && <span className="badge badge-FUERA">Fuera</span>}
                             <ResultadoBadge resultado={e.ultimo.resultado} />
+                            <span className="muted small">{fecha(e.ultimo.fecha)}</span>
                           </span>
                         ) : (
                           <span className="muted">Sin mantenimientos</span>
@@ -227,10 +205,7 @@ export default function Equipos() {
         )}
       </section>
 
-      <p className="hint">
-        {data?.length ?? 0} equipo(s) listado(s). Haz clic en el número de serie para ver su
-        historial.
-      </p>
+      <p className="hint">{data?.length ?? 0} equipo(s) listado(s).</p>
     </>
   )
 }

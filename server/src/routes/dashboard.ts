@@ -8,11 +8,29 @@ function claveMes(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
 }
 
-/** GET /api/dashboard — resumen del taller. */
+/** GET /api/dashboard — resumen del inventario y del taller. */
 dashboardRouter.get('/', async (_req, res) => {
-  const [equipos, mantenimientos] = await Promise.all([
+  const [
+    equipos,
+    mantenimientos,
+    licencias,
+    accesorios,
+    consumibles,
+    componentes,
+    usuarios,
+    estados,
+  ] = await Promise.all([
     prisma.equipo.count(),
     prisma.mantenimiento.findMany({ include: { equipo: true }, orderBy: { fecha: 'desc' } }),
+    prisma.licencia.count(),
+    prisma.accesorio.count(),
+    prisma.consumible.count(),
+    prisma.componente.count(),
+    prisma.usuario.count(),
+    prisma.estadoEtiqueta.findMany({
+      orderBy: { nombre: 'asc' },
+      include: { _count: { select: { equipos: true } } },
+    }),
   ])
 
   const ahora = new Date()
@@ -31,7 +49,19 @@ dashboardRouter.get('/', async (_req, res) => {
         .filter((m) => claveMes(new Date(m.fecha)) === claveMes(ahora))
         .reduce((sum, m) => sum + m.total, 0),
       costoTotal: lista.reduce((sum, m) => sum + m.total, 0),
+      licencias,
+      accesorios,
+      consumibles,
+      componentes,
+      usuarios,
     },
+    estados: estados.map((e) => ({
+      id: e.id,
+      nombre: e.nombre,
+      color: e.color,
+      tipo: e.tipo,
+      cantidad: e._count.equipos,
+    })),
     recientes: lista.slice(0, 8),
   })
 })

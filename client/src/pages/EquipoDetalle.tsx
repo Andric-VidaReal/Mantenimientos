@@ -1,48 +1,18 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, fecha, money } from '../api'
 import { useApi } from '../hooks'
-import { TIPOS_EQUIPO } from '../constants'
 import ResultadoBadge from '../components/ResultadoBadge'
 import Confirmar from '../components/Confirmar'
 
 export default function EquipoDetalle() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { data, loading, error, reload } = useApi<any>(id ? `/equipos/${id}` : null)
-  const [form, setForm] = useState<any>(null)
-  const [aviso, setAviso] = useState('')
+  const { data, loading, error } = useApi<any>(id ? `/equipos/${id}` : null)
   const [err, setErr] = useState('')
   const [creando, setCreando] = useState(false)
   const [confirmarBorrado, setConfirmarBorrado] = useState(false)
   const [borrando, setBorrando] = useState(false)
-
-  useEffect(() => {
-    if (!data) return
-    setForm({
-      numeroSerie: data.numeroSerie ?? '',
-      tipo: data.tipo ?? 'Laptop',
-      marca: data.marca ?? '',
-      modelo: data.modelo ?? '',
-      notas: data.notas ?? '',
-    })
-  }, [data])
-
-  function avisar(texto: string) {
-    setAviso(texto)
-    setErr('')
-    window.setTimeout(() => setAviso(''), 2500)
-  }
-
-  async function guardarEquipo() {
-    try {
-      await api(`/equipos/${id}`, { method: 'PATCH', body: JSON.stringify(form) })
-      avisar('Datos del equipo guardados')
-      reload()
-    } catch (e: any) {
-      setErr(e.message)
-    }
-  }
 
   async function eliminarEquipo() {
     setBorrando(true)
@@ -72,7 +42,7 @@ export default function EquipoDetalle() {
 
   if (loading && !data) return <div className="empty">Cargando equipo…</div>
   if (error) return <div className="alert">{error}</div>
-  if (!data || !form) return null
+  if (!data) return null
 
   const mantenimientos: any[] = data.mantenimientos ?? []
   const sinSolucion = mantenimientos.filter((m) => m.resultado === 'SIN_SOLUCION').length
@@ -94,13 +64,15 @@ export default function EquipoDetalle() {
           </p>
         </div>
         <div className="head-actions">
+          <Link to={`/equipos/${id}/editar`} className="btn btn-ghost">
+            Editar ficha
+          </Link>
           <button className="btn btn-primary" onClick={nuevoMantenimiento} disabled={creando}>
             {creando ? 'Abriendo…' : '+ Registrar mantenimiento'}
           </button>
         </div>
       </div>
 
-      {aviso && <div className="toast">{aviso}</div>}
       {err && <div className="alert">{err}</div>}
 
       <section className="stats">
@@ -200,54 +172,164 @@ export default function EquipoDetalle() {
 
         <div className="stack-lg">
           <section className="panel">
-            <h2>Datos del equipo</h2>
-            <div className="field">
-              <label>Número de serie</label>
-              <input
-                className="mono"
-                value={form.numeroSerie}
-                onChange={(e) => setForm({ ...form, numeroSerie: e.target.value })}
-              />
+            <div className="panel-head">
+              <h2>Ficha</h2>
+              <Link to={`/equipos/${id}/editar`} className="small">
+                Editar
+              </Link>
             </div>
-            <div className="field">
-              <label>Qué es</label>
-              <select value={form.tipo} onChange={(e) => setForm({ ...form, tipo: e.target.value })}>
-                {TIPOS_EQUIPO.map((t) => (
-                  <option key={t}>{t}</option>
-                ))}
-              </select>
-            </div>
-            <div className="grid-2">
-              <div className="field">
-                <label>Marca</label>
-                <input
-                  value={form.marca}
-                  onChange={(e) => setForm({ ...form, marca: e.target.value })}
-                  placeholder="Opcional"
-                />
+            <dl className="datos">
+              <div>
+                <dt>Etiqueta</dt>
+                <dd className="mono">{data.etiqueta || '—'}</dd>
               </div>
-              <div className="field">
-                <label>Modelo</label>
-                <input
-                  value={form.modelo}
-                  onChange={(e) => setForm({ ...form, modelo: e.target.value })}
-                  placeholder="Opcional"
-                />
+              <div>
+                <dt>N.º de serie</dt>
+                <dd className="mono">{data.numeroSerie}</dd>
               </div>
-            </div>
-            <div className="field">
-              <label>Notas del equipo</label>
-              <textarea
-                rows={3}
-                value={form.notas}
-                onChange={(e) => setForm({ ...form, notas: e.target.value })}
-                placeholder="Ubicación, responsable, detalles fijos…"
-              />
-            </div>
-            <button className="btn btn-primary w-full" onClick={guardarEquipo}>
-              Guardar datos
-            </button>
+              <div>
+                <dt>Estado</dt>
+                <dd>
+                  {data.estado ? (
+                    <span
+                      className="estado-badge"
+                      style={{
+                        borderColor: `${data.estado.color}55`,
+                        background: `${data.estado.color}14`,
+                      }}
+                    >
+                      <span className="punto-color" style={{ background: data.estado.color }} />
+                      {data.estado.nombre}
+                    </span>
+                  ) : (
+                    '—'
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt>Categoría</dt>
+                <dd>{data.categoria?.nombre ?? data.tipo ?? '—'}</dd>
+              </div>
+              <div>
+                <dt>Modelo</dt>
+                <dd>{[data.marca, data.modelo].filter(Boolean).join(' ') || '—'}</dd>
+              </div>
+              <div>
+                <dt>Empresa</dt>
+                <dd>{data.empresa?.nombre ?? '—'}</dd>
+              </div>
+              <div>
+                <dt>Localización</dt>
+                <dd>{data.localizacion?.nombre ?? '—'}</dd>
+              </div>
+              <div>
+                <dt>Asignado a</dt>
+                <dd>
+                  {data.asignadoUsuario?.nombre ?? data.asignadoLocalizacion?.nombre ?? '—'}
+                </dd>
+              </div>
+              <div>
+                <dt>Proveedor</dt>
+                <dd>{data.proveedor?.nombre ?? '—'}</dd>
+              </div>
+            </dl>
           </section>
+
+          <section className="panel">
+            <h2>Compra y garantía</h2>
+            <dl className="datos">
+              <div>
+                <dt>Compra</dt>
+                <dd>{data.fechaCompra ? fecha(data.fechaCompra) : '—'}</dd>
+              </div>
+              <div>
+                <dt>Precio</dt>
+                <dd>{data.costoCompra != null ? money(data.costoCompra) : '—'}</dd>
+              </div>
+              <div>
+                <dt>N.º orden</dt>
+                <dd>{data.numeroOrden || '—'}</dd>
+              </div>
+              <div>
+                <dt>Garantía</dt>
+                <dd>{data.garantiaMeses ? `${data.garantiaMeses} meses` : '—'}</dd>
+              </div>
+              <div>
+                <dt>Vida útil</dt>
+                <dd>{data.eolMeses ? `${data.eolMeses} meses` : '—'}</dd>
+              </div>
+            </dl>
+          </section>
+
+          {(data.os ||
+            data.ram ||
+            data.cpu ||
+            data.gpu ||
+            data.anio ||
+            data.almacenamiento ||
+            data.perfil ||
+            data.responsable) && (
+            <section className="panel">
+              <h2>Especificaciones</h2>
+              <dl className="datos">
+                {data.os && (
+                  <div>
+                    <dt>SO</dt>
+                    <dd>{data.os}</dd>
+                  </div>
+                )}
+                {data.ram && (
+                  <div>
+                    <dt>RAM</dt>
+                    <dd>{data.ram}</dd>
+                  </div>
+                )}
+                {data.cpu && (
+                  <div>
+                    <dt>CPU</dt>
+                    <dd>{data.cpu}</dd>
+                  </div>
+                )}
+                {data.gpu && (
+                  <div>
+                    <dt>GPU</dt>
+                    <dd>{data.gpu}</dd>
+                  </div>
+                )}
+                {data.anio && (
+                  <div>
+                    <dt>Año</dt>
+                    <dd>{data.anio}</dd>
+                  </div>
+                )}
+                {data.almacenamiento && (
+                  <div>
+                    <dt>Almacenamiento</dt>
+                    <dd>{data.almacenamiento}</dd>
+                  </div>
+                )}
+                {data.perfil && (
+                  <div>
+                    <dt>Perfil</dt>
+                    <dd>{data.perfil}</dd>
+                  </div>
+                )}
+                {data.responsable && (
+                  <div>
+                    <dt>Responsable</dt>
+                    <dd>{data.responsable}</dd>
+                  </div>
+                )}
+              </dl>
+            </section>
+          )}
+
+          {data.notas && (
+            <section className="panel">
+              <h2>Notas</h2>
+              <p className="historial-texto">{data.notas}</p>
+            </section>
+          )}
         </div>
       </div>
 

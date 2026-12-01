@@ -47,12 +47,49 @@ mantenimientosRouter.get('/externos', async (req, res) => {
   })
 })
 
+/** GET /api/mantenimientos?q=&tipo=&equipoId= — listado general. */
+mantenimientosRouter.get('/', async (req, res) => {
+  const q = String(req.query.q ?? '').trim()
+  const tipo = String(req.query.tipo ?? '').trim()
+  const equipoId = req.query.equipoId ? Number(req.query.equipoId) : null
+
+  const where: any = {}
+  if (equipoId) where.equipoId = equipoId
+  if (tipo) where.tipoMantenimiento = tipo
+  if (q) {
+    where.OR = [
+      { titulo: { contains: q } },
+      { notas: { contains: q } },
+      { equipo: { numeroSerie: { contains: q } } },
+      { equipo: { etiqueta: { contains: q } } },
+    ]
+  }
+
+  const filas = await prisma.mantenimiento.findMany({
+    where,
+    include: {
+      equipo: {
+        include: {
+          estado: true,
+          categoria: { select: { id: true, nombre: true } },
+          localizacion: { select: { id: true, nombre: true } },
+        },
+      },
+      proveedor: { select: { id: true, nombre: true } },
+    },
+    orderBy: { fecha: 'desc' },
+    take: 500,
+  })
+
+  res.json(filas.map(serializeMantenimiento))
+})
+
 /** GET /api/mantenimientos/:id */
 mantenimientosRouter.get('/:id', async (req, res) => {
   const id = Number(req.params.id)
   const mantenimiento = await prisma.mantenimiento.findUnique({
     where: { id },
-    include: { equipo: true },
+    include: { equipo: true, proveedor: true },
   })
   if (!mantenimiento) return res.status(404).json({ error: 'Mantenimiento no encontrado' })
   res.json(serializeMantenimiento(mantenimiento))

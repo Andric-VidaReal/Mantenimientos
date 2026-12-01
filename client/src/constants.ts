@@ -73,3 +73,19 @@ export const OPCIONES_CONDICION = [
   { value: 'MAL', label: 'Mal' },
   { value: 'NA', label: 'N/A' },
 ]
+
+/** Tipos de mantenimiento equivalentes a Snipe-IT. */
+export const TIPOS_MANTENIMIENTO = [
+  { value: 'MANTENIMIENTO', label: 'Mantenimiento' },
+  { value: 'REPARACION', label: 'Reparación' },
+  { value: 'MEJORA', label: 'Mejora' },
+  { value: 'PRUEBA_PAT', label: 'Prueba PAT' },
+  { value: 'CALIBRACION', label: 'Calibración' },
+  { value: 'SOPORTE_SOFTWARE', label: 'Soporte de software' },
+  { value: 'SOPORTE_HARDWARE', label: 'Soporte de hardware' },
+  { value: 'CAMBIO_CONFIG', label: 'Cambio de configuración' },
+]
+
+export function labelTipoMantenimiento(valor?: string | null) {
+  return TIPOS_MANTENIMIENTO.find((t) => t.value === valor)?.label ?? 'Mantenimiento'
+}

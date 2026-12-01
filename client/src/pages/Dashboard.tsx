@@ -14,16 +14,16 @@ export default function Dashboard() {
 
   const tarjetas = [
     {
-      label: 'Equipos registrados',
+      label: 'Equipos',
       value: t.equipos,
-      hint: `${t.mantenimientos} mantenimientos en total`,
+      hint: `${t.mantenimientos} mantenimientos`,
       to: '/equipos',
     },
     {
       label: 'En mantenimiento',
       value: t.enProceso,
       hint: `${t.sinSolucion} sin solución`,
-      to: '/equipos',
+      to: '/mantenimientos',
     },
     {
       label: 'En externo',
@@ -31,17 +31,34 @@ export default function Dashboard() {
       hint: 'Fuera del taller ahora',
       to: '/externos?estado=fuera',
     },
-    { label: 'Costos del mes', value: money(t.costoMes), hint: `Acumulado ${money(t.costoTotal)}` },
+    {
+      label: 'Costos del mes',
+      value: money(t.costoMes),
+      hint: `Acumulado ${money(t.costoTotal)}`,
+    },
   ]
+
+  const inventario = [
+    { label: 'Licencias', value: t.licencias, to: '/licencias' },
+    { label: 'Accesorios', value: t.accesorios, to: '/accesorios' },
+    { label: 'Consumibles', value: t.consumibles, to: '/consumibles' },
+    { label: 'Componentes', value: t.componentes, to: '/componentes' },
+    { label: 'Usuarios', value: t.usuarios, to: '/usuarios' },
+  ]
+
+  const totalEstados = (data.estados ?? []).reduce(
+    (suma: number, e: any) => suma + (e.cantidad ?? 0),
+    0,
+  )
 
   return (
     <>
       <div className="page-head">
         <div>
           <h1>Panel</h1>
-          <p className="sub">Resumen del mantenimiento de los equipos.</p>
+          <p className="sub">Resumen del inventario y del mantenimiento.</p>
         </div>
-        <Link to="/equipos?nuevo=1" className="btn btn-primary">
+        <Link to="/equipos/nuevo" className="btn btn-primary">
           + Nuevo equipo
         </Link>
       </div>
@@ -67,11 +84,57 @@ export default function Dashboard() {
         })}
       </section>
 
+      <div className="panel-grid-2">
+        <section className="panel">
+          <div className="panel-head">
+            <h2>Inventario</h2>
+          </div>
+          <div className="minilista">
+            {inventario.map((i) => (
+              <Link key={i.label} to={i.to} className="minilista-fila">
+                <span>{i.label}</span>
+                <strong>{i.value}</strong>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className="panel">
+          <div className="panel-head">
+            <h2>Equipos por estado</h2>
+            <span className="muted small">{totalEstados} en total</span>
+          </div>
+          {!data.estados?.length ? (
+            <div className="empty">
+              Sin estados definidos. <Link to="/estados">Crea el primero</Link>.
+            </div>
+          ) : (
+            <div className="barras">
+              {data.estados.map((e: any) => {
+                const pct = totalEstados ? Math.round((e.cantidad / totalEstados) * 100) : 0
+                return (
+                  <div className="barra-fila" key={e.id}>
+                    <span className="barra-nombre">{e.nombre}</span>
+                    <span className="barra-pista">
+                      <span
+                        className="barra-relleno"
+                        style={{ width: `${pct}%`, background: e.color }}
+                      />
+                    </span>
+                    <span className="barra-valor">{e.cantidad}</span>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </section>
+      </div>
+
       <section className="panel">
         <div className="panel-head">
           <h2>Últimos mantenimientos</h2>
-          <Link to="/equipos" className="small">
-            Ver equipos
+          <Link to="/mantenimientos" className="small">
+            Ver todos
           </Link>
         </div>
 
@@ -86,6 +149,7 @@ export default function Dashboard() {
                 <tr>
                   <th>Fecha</th>
                   <th>Equipo</th>
+                  <th>Categoría</th>
                   <th>Resultado</th>
                   <th className="right">Costo</th>
                 </tr>
@@ -100,14 +164,14 @@ export default function Dashboard() {
                     </td>
                     <td>
                       <Link to={`/equipos/${m.equipoId}`} className="link-strong mono">
-                        {m.equipo?.numeroSerie}
+                        {m.equipo?.etiqueta || m.equipo?.numeroSerie}
                       </Link>
                       <div className="muted small">
-                        {[m.equipo?.tipo, m.equipo?.marca, m.equipo?.modelo]
-                          .filter(Boolean)
-                          .join(' · ')}
+                        {[m.equipo?.marca, m.equipo?.modelo].filter(Boolean).join(' ') ||
+                          m.equipo?.tipo}
                       </div>
                     </td>
+                    <td>{m.equipo?.categoria?.nombre ?? '—'}</td>
                     <td>
                       <ResultadoBadge resultado={m.resultado} />
                     </td>

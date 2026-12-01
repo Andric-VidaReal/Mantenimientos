@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, diasDesde, fecha, money } from '../api'
 import { useApi } from '../hooks'
-import { MEDIOS_ENVIO, MOTIVOS_ENVIO, TAREAS_MANTENIMIENTO, CHECKLIST_EQUIPO } from '../constants'
+import { MEDIOS_ENVIO, MOTIVOS_ENVIO, TAREAS_MANTENIMIENTO, CHECKLIST_EQUIPO, TIPOS_MANTENIMIENTO } from '../constants'
 import ResultadoBadge from '../components/ResultadoBadge'
 import Progreso from '../components/Progreso'
 import ChecklistEquipo from '../components/ChecklistEquipo'
@@ -15,6 +15,7 @@ export default function MantenimientoDetalle() {
   const navigate = useNavigate()
   const { data, loading, error, reload } = useApi<any>(id ? `/mantenimientos/${id}` : null)
   const { data: destinos } = useApi<string[]>('/mantenimientos/destinos')
+  const { data: proveedores } = useApi<any[]>('/proveedores')
   const [form, setForm] = useState<any>(null)
   const [aviso, setAviso] = useState('')
   const [err, setErr] = useState('')
@@ -31,6 +32,13 @@ export default function MantenimientoDetalle() {
     if (!data) return
     setForm({
       fecha: data.fecha ? String(data.fecha).slice(0, 10) : hoyISO(),
+      titulo: data.titulo ?? '',
+      tipoMantenimiento: data.tipoMantenimiento ?? 'MANTENIMIENTO',
+      proveedorId: data.proveedorId ?? '',
+      fechaTerminacion: data.fechaTerminacion
+        ? String(data.fechaTerminacion).slice(0, 10)
+        : '',
+      garantia: Boolean(data.garantia),
       trabajoRealizado: data.trabajoRealizado ?? '',
       pendiente: data.pendiente ?? '',
       solucion: data.solucion ?? '',
@@ -363,6 +371,75 @@ export default function MantenimientoDetalle() {
 
       <div className="detail-grid">
         <div className="stack-lg">
+          <section className="panel">
+            <div className="panel-head">
+              <h2>Datos del mantenimiento</h2>
+              <span className="muted small">Tipo, proveedor y fechas</span>
+            </div>
+            <div className="form-grid">
+              <div className="field">
+                <label>Tipo</label>
+                <select
+                  value={form.tipoMantenimiento}
+                  onChange={(e) => set('tipoMantenimiento', e.target.value)}
+                >
+                  {TIPOS_MANTENIMIENTO.map((t) => (
+                    <option key={t.value} value={t.value}>
+                      {t.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="field">
+                <label>Título</label>
+                <input
+                  value={form.titulo}
+                  onChange={(e) => set('titulo', e.target.value)}
+                  placeholder="Ej. Mantenimiento preventivo"
+                />
+              </div>
+              <div className="field">
+                <label>Proveedor</label>
+                <select
+                  value={form.proveedorId}
+                  onChange={(e) => set('proveedorId', e.target.value)}
+                >
+                  <option value="">—</option>
+                  {(proveedores ?? []).map((p: any) => (
+                    <option key={p.id} value={p.id}>
+                      {p.nombre}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="field">
+                <label>Fecha de terminación</label>
+                <input
+                  type="date"
+                  value={form.fechaTerminacion}
+                  onChange={(e) => set('fechaTerminacion', e.target.value)}
+                />
+              </div>
+              <div className="field">
+                <label>Garantía</label>
+                <label className="casilla">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(form.garantia)}
+                    onChange={(e) => set('garantia', e.target.checked)}
+                  />
+                  <span>Cubierto por garantía</span>
+                </label>
+              </div>
+            </div>
+            <div className="panel-acciones">
+              <button className="btn btn-primary btn-sm" onClick={guardar} disabled={guardando}>
+                Guardar datos
+              </button>
+              <span className="hint">Se guarda junto con el resto del mantenimiento.</span>
+            </div>
+          </section>
+
           <section className="panel">
             <div className="panel-head">
               <h2>¿Qué se hizo?</h2>

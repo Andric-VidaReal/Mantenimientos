@@ -9,6 +9,7 @@
     "start": "node dist/index.js",
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
+    "db:base": "tsx prisma/base.ts",
     "db:clear": "tsx prisma/clear.ts",
     "db:reset": "prisma migrate reset --force",
     "db:studio": "prisma studio"

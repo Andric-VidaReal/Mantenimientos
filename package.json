@@ -14,6 +14,7 @@
     "start": "npm --workspace server run start",
     "db:migrate": "npm --workspace server run db:migrate",
     "db:seed": "npm --workspace server run db:seed",
+    "db:base": "npm --workspace server run db:base",
     "db:clear": "npm --workspace server run db:clear",
     "db:reset": "npm --workspace server run db:reset",
     "db:studio": "npm --workspace server run db:studio"
