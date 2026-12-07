@@ -5,3 +5,11 @@ dist/
 server/prisma/*.db
 server/prisma/*.db-journal
 .DS_Store
+
+# Snipe-IT local: herramienta y resultados de pruebas
+snipeit/composer.phar
+snipeit/resultado-*.csv
+snipeit/rutas-get.txt
+snipeit/rutas.json
+snipeit/servidor.log
+snipeit/servidor-error.log

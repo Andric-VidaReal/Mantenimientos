@@ -162,3 +162,23 @@ Cerrar la app y copiar `server/prisma/dev.db`. Ese archivo contiene todo.
 - **Tipos de mantenimiento y resultados:** `client/src/constants.ts` y
   `server/src/lib/resultados.ts`.
 - **Puerto de la API:** `server/.env` (`PORT`).
+
+## Snipe-IT local (PHP)
+
+Además de la app Node, el repositorio incluye una instalación real de
+**Snipe-IT 6.0.12 en español** dentro de `snipeit/`, con MariaDB.
+
+- **Requisitos:** XAMPP con PHP 8.2 y MariaDB.
+- **Arrancar:** doble clic en `snipeit/iniciar-snipeit.bat`. Abre
+  `http://<IP-de-tu-PC>:8000` (por ejemplo `http://192.168.7.86:8000`).
+- **Detener:** `snipeit/detener-snipeit.bat`.
+- **Datos de ejemplo:** `snipeit/crear-datos-ejemplo.php` (idempotente).
+- **Cuentas:** `andric` / `0123456789` y `admin` / `VidaReal2026!`.
+- **Funciones propias:** actas de entrega con DPI, firma y PDF; QR por equipo
+  que abre su ficha; etiqueta imprimible con T/S/M; cinco estados con color.
+- **Firewall:** si un teléfono no abre la dirección, ejecuta una vez
+  `snipeit/permitir-firewall.bat`.
+
+La carpeta `snipeit/app/vendor/`, el archivo `.env`, los respaldos y las
+imágenes subidas **no** se versionan. En una copia nueva hay que ejecutar
+`composer install` dentro de `snipeit/app` y configurar `.env`.
