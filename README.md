@@ -180,5 +180,10 @@ Además de la app Node, el repositorio incluye una instalación real de
   `snipeit/permitir-firewall.bat`.
 
 La carpeta `snipeit/app/vendor/`, el archivo `.env`, los respaldos y las
-imágenes subidas **no** se versionan. En una copia nueva hay que ejecutar
-`composer install` dentro de `snipeit/app` y configurar `.env`.
+imágenes subidas **no** se versionan. En una copia nueva hay que:
+
+1. Crear la base de datos `snipeit` en MariaDB.
+2. Copiar `snipeit/app/.env.example` a `snipeit/app/.env` y configurar la base.
+3. Ejecutar `composer install` dentro de `snipeit/app`.
+4. Ejecutar `php artisan migrate --seed`.
+5. Ejecutar `snipeit/crear-datos-ejemplo.php` para los datos de ejemplo.
