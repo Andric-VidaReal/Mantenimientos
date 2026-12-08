@@ -173,6 +173,10 @@ Además de la app Node, el repositorio incluye una instalación real de
   `http://<IP-de-tu-PC>:8000` (por ejemplo `http://192.168.7.86:8000`).
 - **Detener:** `snipeit/detener-snipeit.bat`.
 - **Datos de ejemplo:** `snipeit/crear-datos-ejemplo.php` (idempotente).
+- **Configuración reproducible:** `snipeit/configurar-snipeit.php` (idempotente)
+  crea los roles, asigna a los usuarios de ejemplo, activa auditorías y 2FA,
+  aplica el campo MAC y programa las auditorías. Se ejecuta después de
+  `crear-datos-ejemplo.php`.
 - **Cuentas:** `andric` / `0123456789` y `admin` / `VidaReal2026!`.
 - **Funciones propias:** actas de entrega con DPI, firma y PDF; QR por equipo
   que abre su ficha; etiqueta imprimible con T/S/M; cinco estados con color.
@@ -192,6 +196,13 @@ Además de la app Node, el repositorio incluye una instalación real de
   `snipeit/permitir-firewall.bat`.
 
 ### Correo, roles y tareas automáticas
+
+La forma rápida de dejar todo esto aplicado es ejecutar una vez:
+
+```powershell
+cd snipeit
+C:\xampp\php\php.exe configurar-snipeit.php
+```
 
 - **Correo local (Mailpit):** los avisos de Snipe-IT se reciben en
   `http://localhost:8025` y no salen a Internet. `iniciar-snipeit.bat` arranca
@@ -243,3 +254,5 @@ imágenes subidas **no** se versionan. En una copia nueva hay que:
 3. Ejecutar `composer install` dentro de `snipeit/app`.
 4. Ejecutar `php artisan migrate --seed`.
 5. Ejecutar `snipeit/crear-datos-ejemplo.php` para los datos de ejemplo.
+6. Ejecutar `snipeit/configurar-snipeit.php` para dejar roles, auditorías,
+   campo MAC y correo local listos.
