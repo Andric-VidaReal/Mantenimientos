@@ -28,7 +28,7 @@ class AssetCheckoutRequest extends Request
             'status_id'             => 'exists:status_labels,id,deployable,1',
             'checkout_to_type'      => 'required|in:asset,location,user',
             'receiver_name'         => 'nullable|string|max:191|required_if:checkout_to_type,user',
-            'receiver_jobtitle'     => 'nullable|string|max:191',
+            'receiver_jobtitle'     => 'nullable|string|max:191|required_if:checkout_to_type,user',
             'receiver_dpi'          => 'nullable|digits:13|required_if:checkout_to_type,user',
             'signature'             => 'nullable|string|max:2000000|required_if:checkout_to_type,user',
         ];

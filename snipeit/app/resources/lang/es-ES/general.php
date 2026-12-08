@@ -309,6 +309,7 @@ return [
     'bulk_edit_about_to'    => 'You are about to edit the following: ',
     'checked_out'           => 'Checked Out',
     'checked_out_to'        => 'Checked out to',
+    'responsible_location'  => 'Responsable / Ubicación',
     'fields'                => 'Fields',
     'last_checkout'         => 'Last Checkout',
     'due_to_checkin'        => 'The following :count items are due to be checked in soon:',

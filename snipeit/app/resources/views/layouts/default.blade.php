@@ -65,6 +65,16 @@
     </style>
     @endif
 
+    <style>
+        /* Marca visual de campos obligatorios */
+        .form-group:has(> .required) > label.control-label::after,
+        .form-group:has(> .required) > .control-label::after {
+            content: " *";
+            color: #dd4b39;
+            font-weight: 700;
+        }
+    </style>
+
 
     <script nonce="{{ csrf_token() }}">
           window.snipeit = {

@@ -88,13 +88,18 @@ class User extends SnipeModel implements AuthenticatableContract, AuthorizableCo
 
     protected $rules = [
         'first_name'              => 'required|string|min:1|max:191',
+        'last_name'               => 'required|string|min:1|max:191',
         'username'                => 'required|string|min:1|unique_undeleted|max:191',
-        'email'                   => 'email|nullable|max:191',
+        'email'                   => 'required|email|max:191',
+        'jobtitle'                => 'required|string|max:191',
+        'phone'                   => 'required|string|max:191',
+        'department_id'           => 'required|integer|exists:departments,id',
+        'company_id'              => 'required|integer|exists:companies,id',
         'password'                => 'required|min:8',
         'locale'                  => 'max:10|nullable',
         'website'                 => 'url|nullable|max:191',
         'manager_id'              => 'nullable|exists:users,id|cant_manage_self',
-        'location_id'             => 'exists:locations,id|nullable',
+        'location_id'             => 'required|integer|exists:locations,id',
         'start_date'              => 'nullable|date',
         'end_date'                => 'nullable|date|after_or_equal:start_date',
     ];

@@ -298,6 +298,97 @@ class AssetPresenter extends Presenter
     }
 
     /**
+     * Simplified column layout for the main hardware list.
+     *
+     * Keeps every original column available (hidden, switchable) but shows only
+     * the essential ones: tag, asset (name + serial), responsible/location,
+     * status and actions.
+     *
+     * @return string
+     */
+    public static function dataTableLayoutSimple()
+    {
+        $byField = [];
+
+        foreach (json_decode(self::dataTableLayout(), true) as $column) {
+            if (isset($column['field'])) {
+                $byField[$column['field']] = $column;
+            }
+        }
+
+        // Hide every column first; advanced ones stay available from the
+        // "Columns" selector so no function is lost.
+        foreach ($byField as $field => $column) {
+            $byField[$field]['visible'] = false;
+        }
+
+        // Etiqueta
+        $byField['asset_tag']['visible'] = true;
+        $byField['asset_tag']['width'] = 95;
+        $byField['asset_tag']['title'] = trans('admin/hardware/table.asset_tag');
+        $byField['asset_tag']['formatter'] = 'hardwareLinkFormatter';
+
+        // Equipo: nombre enlazado y serie debajo
+        $byField['name']['visible'] = true;
+        $byField['name']['width'] = 220;
+        $byField['name']['title'] = trans('general.asset');
+        $byField['name']['formatter'] = 'assetIdentityFormatter';
+
+        // Responsable o ubicación actual
+        $byField['assigned_to']['visible'] = true;
+        $byField['assigned_to']['width'] = 175;
+        $byField['assigned_to']['title'] = trans('general.responsible_location');
+        $byField['assigned_to']['formatter'] = 'assetResponsibleFormatter';
+
+        // Estado
+        $byField['status_label']['visible'] = true;
+        $byField['status_label']['width'] = 110;
+        $byField['status_label']['title'] = trans('admin/hardware/table.status');
+        $byField['status_label']['formatter'] = 'statuslabelsLinkObjFormatter';
+
+        // Acciones: ver, asignar/devolver, clonar, editar y borrar
+        $byField['actions']['visible'] = true;
+        $byField['actions']['width'] = 185;
+        $byField['actions']['formatter'] = 'assetActionsFormatter';
+
+        $byField['checkbox']['visible'] = true;
+        $byField['checkbox']['width'] = 36;
+
+        $actions = isset($byField['actions']) ? $byField['actions'] : null;
+        unset($byField['actions']);
+
+        $order = [
+            'checkbox', 'asset_tag', 'name', 'assigned_to', 'status_label',
+            'id', 'company', 'image', 'serial', 'model', 'model_number',
+            'category', 'employee_number', 'location', 'rtd_location',
+            'manufacturer', 'supplier', 'purchase_date', 'purchase_cost',
+            'order_number', 'eol', 'warranty_months', 'warranty_expires',
+            'notes', 'checkout_counter', 'checkin_counter', 'requests_counter',
+            'created_at', 'updated_at', 'last_checkout', 'expected_checkin',
+            'last_audit_date', 'next_audit_date', 'checkincheckout',
+        ];
+
+        $simple = [];
+        foreach ($order as $field) {
+            if (isset($byField[$field])) {
+                $simple[] = $byField[$field];
+                unset($byField[$field]);
+            }
+        }
+
+        // Custom fields and any other original column stay hidden at the end.
+        foreach ($byField as $column) {
+            $simple[] = $column;
+        }
+
+        if ($actions) {
+            $simple[] = $actions;
+        }
+
+        return json_encode($simple);
+    }
+
+    /**
      * Generate html link to this items name.
      * @return string
      */

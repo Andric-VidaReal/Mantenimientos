@@ -87,7 +87,7 @@
                 <div class="form-group {{ $errors->has('first_name') ? 'has-error' : '' }}">
                   <label class="col-md-3 control-label" for="first_name">{{ trans('general.first_name') }}</label>
                   <div class="col-md-6{{  (Helper::checkIfRequired($user, 'first_name')) ? ' required' : '' }}">
-                    <input class="form-control" type="text" name="first_name" id="first_name" value="{{ old('first_name', $user->first_name) }}" maxlength="191" />
+                    <input class="form-control" type="text" name="first_name" id="first_name" value="{{ old('first_name', $user->first_name) }}" maxlength="191" {!! (Helper::checkIfRequired($user, 'first_name')) ? ' required' : '' !!} />
                     {!! $errors->first('first_name', '<span class="alert-msg" aria-hidden="true">:message</span>') !!}
                   </div>
                 </div>
@@ -96,7 +96,7 @@
                 <div class="form-group {{ $errors->has('last_name') ? 'has-error' : '' }}">
                   <label class="col-md-3 control-label" for="last_name">{{ trans('general.last_name') }} </label>
                   <div class="col-md-6{{  (Helper::checkIfRequired($user, 'last_name')) ? ' required' : '' }}">
-                    <input class="form-control" type="text" name="last_name" id="last_name" value="{{ old('last_name', $user->last_name) }}" maxlength="191" />
+                    <input class="form-control" type="text" name="last_name" id="last_name" value="{{ old('last_name', $user->last_name) }}" maxlength="191" {!! (Helper::checkIfRequired($user, 'last_name')) ? ' required' : '' !!} />
                     {!! $errors->first('last_name', '<span class="alert-msg" aria-hidden="true">:message</span>') !!}
                   </div>
                 </div>
@@ -117,6 +117,7 @@
                         readonly
                         onfocus="this.removeAttribute('readonly');"
                         {{ ((config('app.lock_passwords') && ($user->id)) ? ' disabled' : '') }}
+                        {!! (Helper::checkIfRequired($user, 'username')) ? ' required' : '' !!}
                       >
                       @if (config('app.lock_passwords') && ($user->id))
                         <p class="help-block">{{ trans('admin/users/table.lock_passwords') }}</p>
@@ -148,7 +149,8 @@
                         autocomplete="off"
                         readonly
                         onfocus="this.removeAttribute('readonly');"
-                        {{ ((config('app.lock_passwords') && ($user->id)) ? ' disabled' : '') }}>
+                        {{ ((config('app.lock_passwords') && ($user->id)) ? ' disabled' : '') }}
+                        {!! ((Helper::checkIfRequired($user, 'password')) && (!$user->id)) ? ' required' : '' !!}>
                     @else
                       {{ trans('general.managed_ldap') }}
                     @endif
@@ -182,6 +184,7 @@
                     readonly
                     onfocus="this.removeAttribute('readonly');"
                     {{ ((config('app.lock_passwords') && ($user->id)) ? ' disabled' : '') }}
+                    @if (!$user->id) required @endif
                     >
                     @if (config('app.lock_passwords') && ($user->id))
                     <p class="help-block">{{ trans('admin/users/table.lock_passwords') }}</p>
@@ -244,7 +247,8 @@
                       {{ ((config('app.lock_passwords') && ($user->id)) ? ' disabled' : '') }}
                       autocomplete="off"
                       readonly
-                      onfocus="this.removeAttribute('readonly');">
+                      onfocus="this.removeAttribute('readonly');"
+                      {!! (Helper::checkIfRequired($user, 'email')) ? ' required' : '' !!}>
                     @if (config('app.lock_passwords') && ($user->id))
                     <p class="help-block">{{ trans('admin/users/table.lock_passwords') }}</p>
                     @endif
@@ -286,6 +290,43 @@
 
                   @include ('partials.forms.edit.image-upload', ['fieldname' => 'avatar'])
 
+                  <!-- Company -->
+                  @if (\App\Models\Company::canManageUsersCompanies())
+                      @include ('partials.forms.edit.company-select', ['translated_name' => trans('general.select_company'), 'fieldname' => 'company_id', 'item' => $user])
+                  @endif
+
+                  <!-- Jobtitle -->
+                  <div class="form-group {{ $errors->has('jobtitle') ? 'has-error' : '' }}">
+                      <label class="col-md-3 control-label" for="jobtitle">{{ trans('admin/users/table.title') }}</label>
+                      <div class="col-md-6{{ (Helper::checkIfRequired($user, 'jobtitle')) ? ' required' : '' }}">
+                          <input
+                                  class="form-control"
+                                  type="text"
+                                  maxlength="191"
+                                  name="jobtitle"
+                                  id="jobtitle"
+                                  value="{{ Request::old('jobtitle', $user->jobtitle) }}"
+                                  {!! (Helper::checkIfRequired($user, 'jobtitle')) ? ' data-validation="required" required' : '' !!}
+                          />
+                          {!! $errors->first('jobtitle', '<span class="alert-msg" aria-hidden="true">:message</span>') !!}
+                      </div>
+                  </div>
+
+                  <!--  Department -->
+                  @include ('partials.forms.edit.department-select', ['translated_name' => trans('general.department'), 'fieldname' => 'department_id', 'item' => $user])
+
+                  <!-- Location -->
+                  @include ('partials.forms.edit.location-select', ['translated_name' => trans('general.location'), 'fieldname' => 'location_id', 'item' => $user])
+
+                  <!-- Phone -->
+                  <div class="form-group {{ $errors->has('phone') ? 'has-error' : '' }}">
+                      <label class="col-md-3 control-label" for="phone">{{ trans('admin/users/table.phone') }}</label>
+                      <div class="col-md-6{{ (Helper::checkIfRequired($user, 'phone')) ? ' required' : '' }}">
+                          <input class="form-control" type="text" name="phone" id="phone" value="{{ old('phone', $user->phone) }}" maxlength="191" {!! (Helper::checkIfRequired($user, 'phone')) ? ' data-validation="required" required' : '' !!} />
+                          {!! $errors->first('phone', '<span class="alert-msg" aria-hidden="true">:message</span>') !!}
+                      </div>
+                  </div>
+
                   <!-- begin optional disclosure arrow stuff -->
                   <div class="form-group">
                       <label class="col-md-3 control-label"></label>
@@ -302,12 +343,6 @@
                       <div id="optional_user_details" class="col-md-12" style="display:none">
                           <!-- everything here should be what is considered optional -->
                           <br>
-                          <!-- Company -->
-                          @if (\App\Models\Company::canManageUsersCompanies())
-                              @include ('partials.forms.edit.company-select', ['translated_name' => trans('general.select_company'), 'fieldname' => 'company_id'])
-                          @endif
-
-
                           <!-- language -->
                           <div class="form-group {{ $errors->has('locale') ? 'has-error' : '' }}">
                               <label class="col-md-3 control-label" for="locale">{{ trans('general.language') }}</label>
@@ -335,28 +370,8 @@
                           </div>
 
 
-                          <!-- Jobtitle -->
-                          <div class="form-group {{ $errors->has('jobtitle') ? 'has-error' : '' }}">
-                              <label class="col-md-3 control-label" for="jobtitle">{{ trans('admin/users/table.title') }}</label>
-                              <div class="col-md-6">
-                                  <input
-                                          class="form-control"
-                                          type="text"
-                                          maxlength="191"
-                                          name="jobtitle"
-                                          id="jobtitle"
-                                          value="{{ Request::old('jobtitle', $user->jobtitle) }}"
-                                  />
-                                  {!! $errors->first('jobtitle', '<span class="alert-msg" aria-hidden="true">:message</span>') !!}
-                              </div>
-                          </div>
-
-
                           <!-- Manager -->
                           @include ('partials.forms.edit.user-select', ['translated_name' => trans('admin/users/table.manager'), 'fieldname' => 'manager_id'])
-
-                          <!--  Department -->
-                          @include ('partials.forms.edit.department-select', ['translated_name' => trans('general.department'), 'fieldname' => 'department_id'])
 
                           @include ('partials.forms.edit.datepicker', ['translated_name' => trans('general.start_date'), 'fieldname' => 'start_date', 'item' => $user])
 
@@ -373,18 +388,6 @@
                                   </label>
                                   <p class="help-block">{{ trans('admin/users/general.remote_help') }}
                                   </p>
-                              </div>
-                          </div>
-
-                          <!-- Location -->
-                          @include ('partials.forms.edit.location-select', ['translated_name' => trans('general.location'), 'fieldname' => 'location_id'])
-
-                          <!-- Phone -->
-                          <div class="form-group {{ $errors->has('phone') ? 'has-error' : '' }}">
-                              <label class="col-md-3 control-label" for="phone">{{ trans('admin/users/table.phone') }}</label>
-                              <div class="col-md-6">
-                                  <input class="form-control" type="text" name="phone" id="phone" value="{{ old('phone', $user->phone) }}" maxlength="191" />
-                                  {!! $errors->first('phone', '<span class="alert-msg" aria-hidden="true">:message</span>') !!}
                               </div>
                           </div>
 

@@ -193,11 +193,12 @@
                                 <p class="help-block">
                                     Al asignar el equipo a una persona se genera un acta en PDF con su nombre, DPI y firma.
                                     La firma se puede dibujar con el mouse, el dedo o un lápiz digital.
+                                    Los campos marcados con <span class="text-danger" style="font-weight: 700;">*</span> son obligatorios.
                                 </p>
                             </div>
 
                             <div class="form-group {{ $errors->has('receiver_name') ? 'error' : '' }}">
-                                {{ Form::label('receiver_name', 'Nombre de quien recibe', array('class' => 'col-md-3 control-label')) }}
+                                {{ Form::label('receiver_name', 'Nombre de quien recibe *', array('class' => 'col-md-3 control-label')) }}
                                 <div class="col-md-8">
                                     <input class="form-control" type="text" name="receiver_name" id="receiver_name"
                                            value="{{ old('receiver_name') }}" placeholder="Nombre completo del colaborador" autocomplete="off">
@@ -206,7 +207,7 @@
                             </div>
 
                             <div class="form-group {{ $errors->has('receiver_jobtitle') ? 'error' : '' }}">
-                                {{ Form::label('receiver_jobtitle', 'Puesto', array('class' => 'col-md-3 control-label')) }}
+                                {{ Form::label('receiver_jobtitle', 'Puesto *', array('class' => 'col-md-3 control-label')) }}
                                 <div class="col-md-8">
                                     <input class="form-control" type="text" name="receiver_jobtitle" id="receiver_jobtitle"
                                            value="{{ old('receiver_jobtitle') }}" placeholder="Puesto del colaborador" autocomplete="off">
@@ -215,7 +216,7 @@
                             </div>
 
                             <div class="form-group {{ $errors->has('receiver_dpi') ? 'error' : '' }}">
-                                {{ Form::label('receiver_dpi', 'DPI', array('class' => 'col-md-3 control-label')) }}
+                                {{ Form::label('receiver_dpi', 'DPI *', array('class' => 'col-md-3 control-label')) }}
                                 <div class="col-md-8">
                                     <input class="form-control" type="text" name="receiver_dpi" id="receiver_dpi"
                                            value="{{ old('receiver_dpi') }}" placeholder="13 dígitos" inputmode="numeric"
@@ -225,7 +226,7 @@
                             </div>
 
                             <div class="form-group {{ $errors->has('signature') ? 'error' : '' }}">
-                                <label class="col-md-3 control-label">Firma digital</label>
+                                <label class="col-md-3 control-label">Firma digital *</label>
                                 <div class="col-md-8">
                                     <div class="signature-pad-wrap">
                                         <canvas id="signature-pad" aria-label="Firma digital"></canvas>
@@ -332,9 +333,19 @@
                 return selected && selected.value === 'user';
             }
 
+            var receiverNameInput = document.getElementById('receiver_name');
+            var receiverJobtitleInput = document.getElementById('receiver_jobtitle');
+            var receiverDpiInput = document.getElementById('receiver_dpi');
+
             function toggleSection() {
-                section.style.display = isUserCheckout() ? '' : 'none';
-                if (!isUserCheckout()) {
+                var userCheckout = isUserCheckout();
+                section.style.display = userCheckout ? '' : 'none';
+                [receiverNameInput, receiverJobtitleInput, receiverDpiInput].forEach(function (input) {
+                    if (input) {
+                        input.required = userCheckout;
+                    }
+                });
+                if (!userCheckout) {
                     errorBox.style.display = 'none';
                 }
             }

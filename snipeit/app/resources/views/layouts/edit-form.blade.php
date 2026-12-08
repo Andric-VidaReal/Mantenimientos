@@ -66,6 +66,9 @@
 
                     <!-- CSRF Token -->
                     {{ csrf_field() }}
+                    <p class="help-block text-right" style="margin-bottom: 12px;">
+                        <span class="text-danger" style="font-weight: 700;">*</span> Campos obligatorios
+                    </p>
                     @yield('inputFields')
                     @include('partials.forms.edit.submit')
 

@@ -6,6 +6,8 @@
 @push('js')
 
 <script src="{{ url(mix('js/dist/bootstrap-table.js')) }}"></script>
+{{-- Traduce al español los textos propios de la tabla (buscar, paginación, columnas) --}}
+<script src="{{ url('js/bootstrap-table-locale-all.min.js') }}"></script>
 <script nonce="{{ csrf_token() }}">
     $(function () {
         var locale = '{{ config('app.locale') }}';
@@ -343,9 +345,62 @@
 
     }
 
+    // Compact asset identity: linked name with the serial underneath
+    function assetIdentityFormatter(value, row) {
+        var name = value || '';
+        var serial = (row.serial) ? '<small class="text-muted">Serie: ' + row.serial + '</small>' : '';
+        var output = '<a href="{{ url('/') }}/hardware/' + row.id + '">' + name + '</a>';
+        if (serial) {
+            output += '<br>' + serial;
+        }
+        return output;
+    }
+
+    // Show the responsible party (user, location or asset) or the asset location
+    function assetResponsibleFormatter(value, row) {
+        if ((value) && (value.name)) {
+            var destination = 'users';
+            var icon = 'fas fa-user';
+            if (value.type == 'location') {
+                destination = 'locations';
+                icon = 'fas fa-map-marker-alt';
+            } else if (value.type == 'asset') {
+                destination = 'hardware';
+                icon = 'fas fa-barcode';
+            }
+            return '<a href="{{ url('/') }}/' + destination + '/' + value.id + '"><i class="' + icon + '"></i> ' + value.name + '</a>';
+        }
+        if ((row.location) && (row.location.name)) {
+            return '<span class="text-muted"><i class="fas fa-map-marker-alt"></i> ' + row.location.name + '</span>';
+        }
+        return '<span class="text-muted">&mdash;</span>';
+    }
+
+    // Merge view, assign/return and edit/delete into a single compact actions column
+    function assetActionsFormatter(value, row) {
+        var base = "{{ url('/') }}";
+        var output = '<a href="' + base + '/hardware/' + row.id + '" class="btn btn-sm btn-default" data-toggle="tooltip" title="Ver equipo"><i class="fas fa-eye" aria-hidden="true"></i><span class="sr-only">Ver</span></a> ';
+
+        var available = row.available_actions || {};
+        var canCheckout = (available.checkout === true);
+        var canCheckin = (available.checkin === true);
+
+        if ((canCheckout) && (row.user_can_checkout === true) && (!row.asset_id) && (!row.assigned_to)) {
+            output += '<a href="' + base + '/hardware/' + row.id + '/checkout" class="btn btn-sm bg-maroon" data-toggle="tooltip" title="Asignar a un usuario o ubicación"><i class="fas fa-sign-out-alt" aria-hidden="true"></i><span class="sr-only">Asignar</span></a> ';
+        } else if ((canCheckout) && (row.user_can_checkout === false) && (!row.assigned_to)) {
+            output += '<a class="btn btn-sm bg-maroon disabled" data-toggle="tooltip" title="El estado del equipo no permite asignarlo"><i class="fas fa-sign-out-alt" aria-hidden="true"></i><span class="sr-only">Asignar</span></a> ';
+        } else if ((canCheckin) && ((row.assigned_to) || (row.assigned_pivot_id))) {
+            output += '<a href="' + base + '/hardware/' + row.id + '/checkin" class="btn btn-sm bg-purple" data-toggle="tooltip" title="Devolver al inventario"><i class="fas fa-sign-in-alt" aria-hidden="true"></i><span class="sr-only">Devolver</span></a> ';
+        }
+
+        if (typeof hardwareActionsFormatter === 'function') {
+            output += hardwareActionsFormatter(value, row) || '';
+        }
+        return '<span style="white-space: nowrap;">' + output + '</span>';
+    }
+
     // This just prints out the item type in the activity report
     function itemTypeFormatter(value, row) {
-
         if ((row) && (row.item) && (row.item.type)) {
             return row.item.type;
         }

@@ -12,6 +12,7 @@ use App\Models\CheckoutRequest;
 use App\Models\Company;
 use App\Models\Location;
 use App\Models\Setting;
+use App\Models\Statuslabel;
 use App\Models\User;
 use Auth;
 use Carbon\Carbon;
@@ -67,7 +68,12 @@ class AssetsController extends Controller
         $this->authorize('index', Asset::class);
         $company = Company::find($request->input('company_id'));
 
-        return view('hardware/index')->with('company', $company);
+        return view('hardware/index', [
+            'company' => $company,
+            'statuslabels' => Statuslabel::orderBy('name')->get(),
+            'companies' => Company::orderBy('name')->get(),
+            'locations' => Location::orderBy('name')->get(),
+        ]);
     }
 
     /**

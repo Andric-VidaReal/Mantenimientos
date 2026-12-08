@@ -53,6 +53,9 @@
 
 
     @include ('partials.forms.edit.status', [ 'required' => 'true'])
+
+    @include ('partials.forms.edit.name', ['translated_name' => trans('admin/hardware/form.name')])
+
     @if (!$item->id)
         @include ('partials.forms.checkout-selector', ['user_select' => 'true','asset_select' => 'true', 'location_select' => 'true', 'style' => 'display:none;'])
         @include ('partials.forms.edit.user-select', ['translated_name' => trans('admin/hardware/form.checkout_to'), 'fieldname' => 'assigned_user', 'style' => 'display:none;', 'required' => 'false'])
@@ -118,7 +121,6 @@
         
         <div id="optional_details" class="col-md-12" style="display:none">
         <br>
-            @include ('partials.forms.edit.name', ['translated_name' => trans('admin/hardware/form.name')])
             @include ('partials.forms.edit.warranty')
         </div>
     </div>
@@ -301,8 +303,8 @@
                 box_html += '</div>';
                 box_html += '</div>';
                 box_html += '<div class="form-group"><label for="serial" class="col-md-3 control-label">{{ trans('admin/hardware/form.serial') }} ' + x + '</label>';
-                box_html += '<div class="col-md-7 col-sm-12">';
-                box_html += '<input type="text"  class="form-control" name="serials[' + x + ']">';
+                box_html += '<div class="col-md-7 col-sm-12 required">';
+                box_html += '<input type="text"  class="form-control" name="serials[' + x + ']" data-validation="required" required>';
                 box_html += '</div>';
                 box_html += '</div>';
                 box_html += '</span>';
