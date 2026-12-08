@@ -65,6 +65,16 @@ if (-not (Puerto-Abierto '127.0.0.1' 3306)) {
     exit 1
 }
 
+# Bandeja de correo local (Mailpit): recibe los avisos de Snipe-IT y los
+# muestra en http://localhost:8025. No entrega correo a Internet.
+$mailpit = Join-Path $raiz 'tools\mailpit\mailpit.exe'
+if ((Test-Path $mailpit) -and (-not (Puerto-Abierto '127.0.0.1' 1025))) {
+    Write-Host 'Iniciando Mailpit...'
+    Start-Process -FilePath $mailpit `
+        -ArgumentList '--smtp', '127.0.0.1:1025', '--listen', '127.0.0.1:8025', '--database', (Join-Path $raiz 'tools\mailpit\mailpit.db') `
+        -WindowStyle Hidden
+}
+
 function Snipe-Responde {
     try {
         $r = Invoke-WebRequest "$url/login" -UseBasicParsing -TimeoutSec 3
@@ -113,5 +123,6 @@ if (-not (Snipe-Responde)) {
 
 Write-Host "Listo: $url" -ForegroundColor Green
 Write-Host 'En este equipo también puedes usar http://localhost:8000' -ForegroundColor DarkGray
+Write-Host 'Correo local (Mailpit): http://localhost:8025' -ForegroundColor DarkGray
 Start-Process $url
 Start-Sleep -Seconds 2

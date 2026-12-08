@@ -176,8 +176,64 @@ Además de la app Node, el repositorio incluye una instalación real de
 - **Cuentas:** `andric` / `0123456789` y `admin` / `VidaReal2026!`.
 - **Funciones propias:** actas de entrega con DPI, firma y PDF; QR por equipo
   que abre su ficha; etiqueta imprimible con T/S/M; cinco estados con color.
+- **Actas de entrega:** el listado permite buscar por colaborador, DPI, etiqueta
+  o serie, filtrar por empresa y por rango de fechas, y descargar cada PDF. En el
+  teléfono cada acta se muestra como una tarjeta.
+- **Lista de equipos simplificada:** muestra etiqueta, equipo con serie,
+  responsable o ubicación, estado y acciones. Los filtros de estado, empresa y
+  ubicación están siempre visibles; en el teléfono cada equipo se ve como una
+  tarjeta.
+- **Campos obligatorios:** los formularios validan en el servidor y marcan con
+  `*` los datos que no pueden quedar vacíos. En equipos: nombre, etiqueta,
+  serie, modelo, estado, empresa y ubicación predeterminada. En usuarios:
+  nombre, apellido, usuario, correo, puesto, teléfono, departamento, empresa y
+  ubicación. En el acta de entrega: nombre, puesto, DPI y firma de quien recibe.
 - **Firewall:** si un teléfono no abre la dirección, ejecuta una vez
   `snipeit/permitir-firewall.bat`.
+
+### Correo, roles y tareas automáticas
+
+- **Correo local (Mailpit):** los avisos de Snipe-IT se reciben en
+  `http://localhost:8025` y no salen a Internet. `iniciar-snipeit.bat` arranca
+  Mailpit junto con el sistema; el `.env` usa `MAIL_DRIVER=smtp` en
+  `127.0.0.1:1025`. Para enviar correo real, cambia esos valores por el SMTP de
+  la empresa.
+- **Roles y permisos:** además de `Superadmins`, existen los grupos `Técnicos`
+  (inventario completo, sin borrar), `Almacén` (equipos, accesorios y
+  consumibles), `Colaboradores` (solo solicitar equipos) y `Consulta` (solo
+  lectura). Los usuarios de ejemplo ya están asignados a su grupo.
+- **Tareas automáticas:** la tarea de Windows `SnipeIT Scheduler` ejecuta
+  `snipeit/scheduler.bat` cada minuto y dispara las alertas de inventario bajo,
+  vencimientos de licencias, devoluciones esperadas, auditorías próximas y el
+  respaldo semanal. Corre mientras la sesión de Windows esté abierta.
+- **Auditorías:** el intervalo quedó en 12 meses con aviso 30 días antes. Los
+  equipos tienen fecha de próxima auditoría calculada desde su fecha de compra,
+  así que el reporte de auditorías vencidas ya muestra trabajo pendiente.
+- **Doble factor (2FA):** está disponible como opción; cada usuario puede
+  activarlo desde su cuenta. Recomendado para `admin` y `andric`.
+- **Campo MAC:** el conjunto de campos `Asset with MAC Address` está aplicado a
+  10 de 11 modelos (todos menos el monitor, que no se conecta por red).
+- **Respaldos:** se guardan en `snipeit/app/storage/app/backups`. También se
+  pueden crear o restaurar desde *Configuración → Respaldos*.
+
+### Pendiente de decisión
+
+- **SMTP real:** Mailpit sirve para ver y probar los avisos, pero no entrega
+  correo a los colaboradores. Hace falta el servidor de correo de la empresa.
+- **LDAP / Active Directory:** si la organización tiene dominio, se puede
+  activar en *Configuración → LDAP* para inicio de sesión único y altas
+  automáticas.
+- **Fotos y número de orden de compra:** los equipos no los tienen. Se pueden
+  empezar a capturar sin cambiar la configuración; las fotos ayudan a reducir
+  errores al asignar y devolver.
+- **Gerente y número de empleado:** están vacíos en todos los usuarios. Sirven
+  para reportes por área y para el portal de autoservicio.
+- **API e integraciones:** no hay tokens creados. Se pueden generar desde el
+  perfil de un administrador para conectar Power BI, hojas de cálculo o
+  automatizaciones.
+- **Firma nativa (EULA):** está apagada porque el sistema ya usa actas propias
+  con DPI y firma. Si se prefiere el módulo nativo, se activa en
+  *Configuración → Seguridad*.
 
 La carpeta `snipeit/app/vendor/`, el archivo `.env`, los respaldos y las
 imágenes subidas **no** se versionan. En una copia nueva hay que:

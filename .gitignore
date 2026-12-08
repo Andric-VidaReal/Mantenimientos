@@ -13,3 +13,5 @@ snipeit/rutas-get.txt
 snipeit/rutas.json
 snipeit/servidor.log
 snipeit/servidor-error.log
+snipeit/scheduler.log
+snipeit/tools/
