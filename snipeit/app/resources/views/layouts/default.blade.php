@@ -66,12 +66,232 @@
     @endif
 
     <style>
-        /* Marca visual de campos obligatorios */
+        /* =====================================================================
+           Pulido visual: ajustes sutiles de comodidad y coherencia.
+           No cambia la estructura ni oculta funciones; solo tipografía,
+           espaciados, bordes, tablas y formularios.
+           ===================================================================== */
+        body {
+            font-size: 14px;
+            line-height: 1.5;
+            color: #34404a;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, h4 {
+            color: #2f3a44;
+        }
+
+        /* Los campos obligatorios ya llevan asterisco: la barra naranja
+           original de Snipe-IT resulta ruidosa y se retira. */
+        .required {
+            border-right: 0 !important;
+        }
+
         .form-group:has(> .required) > label.control-label::after,
         .form-group:has(> .required) > .control-label::after {
             content: " *";
-            color: #dd4b39;
+            color: #c9302c;
             font-weight: 700;
+        }
+
+        /* Formularios */
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group > label,
+        .control-label {
+            font-weight: 600;
+            color: #3c4953;
+        }
+        .form-control {
+            height: 38px;
+            border-radius: 4px;
+            border-color: #cfd7df;
+            box-shadow: none;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+        textarea.form-control {
+            height: auto;
+            min-height: 80px;
+        }
+        .form-control:focus {
+            border-color: #3c8dbc;
+            box-shadow: 0 0 0 3px rgba(60, 141, 188, .14);
+        }
+        .control-label {
+            padding-top: 8px;
+        }
+        .help-block {
+            font-size: 12.5px;
+            color: #77838d;
+        }
+        .select2-container--default .select2-selection--single,
+        .select2-container--default .select2-selection--multiple {
+            min-height: 38px;
+            border-color: #cfd7df;
+            border-radius: 4px;
+        }
+        .select2-container--default .select2-selection--single {
+            height: 38px;
+            padding: 4px 6px;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 36px;
+        }
+
+        /* Botones */
+        .btn {
+            border-radius: 4px;
+            font-weight: 500;
+            transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+        }
+        .btn-primary {
+            box-shadow: 0 1px 2px rgba(16, 32, 48, .10);
+        }
+        .btn-default {
+            background: #fff;
+            border-color: #cfd7df;
+            color: #3c4953;
+        }
+        .btn-default:hover,
+        .btn-default:focus {
+            background: #f4f7fa;
+            border-color: #b9c5cf;
+        }
+
+        /* Contenedores y cabeceras de página */
+        .content-header {
+            padding: 18px 15px 22px;
+        }
+        .content-header h1 {
+            font-size: 25px;
+            font-weight: 600;
+            letter-spacing: -.2px;
+        }
+        .box {
+            border: 1px solid #e0e6ec;
+            border-radius: 6px;
+            box-shadow: 0 1px 2px rgba(16, 32, 48, .06);
+        }
+        .box-header {
+            padding: 14px 16px;
+            border-bottom-color: #edf1f5;
+        }
+        .box-title {
+            font-size: 17px;
+            font-weight: 600;
+        }
+        .box-body {
+            padding: 16px;
+        }
+        /* La cabecera de los formularios de edición tiene columnas internas
+           que se apilan en pantallas medianas y dejan un hueco vacío. */
+        .box-header .box-title > .col-md-12 {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            width: 100%;
+        }
+        .box-header .box-title > .col-md-12 > div {
+            float: none;
+        }
+        .box-header .box-title > .col-md-12 > .col-md-9 {
+            flex: 1 1 auto;
+            width: auto;
+        }
+        .box-header .box-title > .col-md-12 > .col-md-3 {
+            flex: 0 0 auto;
+            width: auto;
+        }
+
+        /* Tablas: cabecera más clara y filas más cómodas de leer */
+        .table > thead > tr > th {
+            background: #f6f8fa;
+            border-bottom: 1px solid #e2e8ee;
+            color: #46535f;
+            font-weight: 600;
+            vertical-align: middle;
+        }
+        .table > tbody > tr > td {
+            border-top-color: #eef1f4;
+            vertical-align: middle;
+        }
+        .table-striped > tbody > tr:nth-of-type(odd) {
+            background: #fafbfd;
+        }
+        .table-hover > tbody > tr:hover {
+            background: #f2f8fd;
+        }
+        .snipe-table > tbody > tr > td {
+            padding-top: 9px;
+            padding-bottom: 9px;
+        }
+        .fixed-table-toolbar .search .form-control {
+            height: 36px;
+        }
+        .asset-filters .select2-selection__rendered {
+            font-size: 13.5px;
+        }
+        .pagination > li > a,
+        .pagination > li > span {
+            border-radius: 3px;
+            margin-left: 2px;
+        }
+
+        /* Navegación */
+        .sidebar-menu > li > a {
+            font-size: 14px;
+        }
+        .sidebar-menu > li.active > a {
+            font-weight: 600;
+        }
+        .navbar-form .form-control {
+            border-radius: 4px 0 0 4px;
+        }
+        .navbar-form .btn {
+            border-radius: 0 4px 4px 0;
+        }
+
+        /* Tarjetas del tablero */
+        .small-box {
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(16, 32, 48, .10);
+            transition: transform .15s ease, box-shadow .15s ease;
+        }
+        .small-box:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(16, 32, 48, .13);
+        }
+        .small-box p {
+            font-weight: 500;
+            letter-spacing: .2px;
+        }
+        .small-box h3,
+        .small-box h3 small {
+            color: #fff;
+        }
+        .small-box:hover .small-box-footer {
+            background: rgba(0, 0, 0, .12);
+        }
+
+        /* Teléfonos */
+        @media (max-width: 767px) {
+            .content-header {
+                padding: 14px 12px 16px;
+            }
+            .content-header h1 {
+                font-size: 21px;
+            }
+            .box-body {
+                padding: 12px;
+            }
+            .form-group {
+                margin-bottom: 14px;
+            }
         }
     </style>
 
@@ -98,7 +318,7 @@
       <body class="sidebar-mini skin-{{ $snipeSettings->skin!='' ? $snipeSettings->skin : 'blue' }} {{ (session('menu_state')!='open') ? 'sidebar-mini sidebar-collapse' : ''  }}">
   @endif
 
-  <a class="skip-main" href="#main">Skip to main content</a>
+  <a class="skip-main" href="#main">Saltar al contenido principal</a>
     <div class="wrapper">
 
       <header class="main-header">
@@ -186,7 +406,7 @@
                       <div class="col-xs-12 col-md-12">
                           <div class="col-xs-12 form-group">
                               <label class="sr-only" for="tagSearch">{{ trans('general.lookup_by_tag') }}</label>
-                              <input type="text" class="form-control" id="tagSearch" name="assetTag" placeholder="{{ trans('general.lookup_by_tag') }}">
+                              <input type="text" class="form-control" id="tagSearch" name="assetTag" placeholder="Buscar por etiqueta">
                               <input type="hidden" name="topsearch" value="true" id="search">
                           </div>
                           <div class="col-xs-1">
@@ -266,7 +486,7 @@
                <li class="dropdown tasks-menu">
                  <a href="#" class="dropdown-toggle" data-toggle="dropdown">
                    <i class="far fa-flag" aria-hidden="true"></i>
-                     <span class="sr-only">Alerts</span>
+                     <span class="sr-only">Alertas</span>
                    @if (count($alert_items))
                     <span class="label label-danger">{{ count($alert_items) }}</span>
                    @endif
@@ -288,7 +508,7 @@
                             </h2>
                             <div class="progress xs">
                               <div class="progress-bar progress-bar-yellow" style="width: {{ $alert_items[$i]['percent'] }}%" role="progressbar" aria-valuenow="{{ $alert_items[$i]['percent'] }}" aria-valuemin="0" aria-valuemax="100">
-                                <span class="sr-only">{{ $alert_items[$i]['percent'] }}% Complete</span>
+                                <span class="sr-only">{{ $alert_items[$i]['percent'] }}% completado</span>
                               </div>
                             </div>
                           </a>
@@ -824,7 +1044,7 @@
         <div class="pull-right hidden-xs">
           @if ($snipeSettings->version_footer!='off')
               @if (($snipeSettings->version_footer=='on') || (($snipeSettings->version_footer=='admin') && (Auth::user()->isSuperUser()=='1')))
-                &nbsp; <strong>Version</strong> {{ config('version.app_version') }} - build {{ config('version.build_version') }} ({{ config('version.branch') }})
+                &nbsp; <strong>Versión</strong> {{ config('version.app_version') }} - compilación {{ config('version.build_version') }} ({{ config('version.branch') }})
               @endif
           @endif
 
@@ -848,7 +1068,7 @@
           @endif
           
 
-          <a target="_blank" href="https://snipeitapp.com" rel="noopener">Snipe-IT</a> is open source software, made with <i class="fas fa-heart" style="color: #a94442; font-size: 10px" aria-hidden="true"></i><span class="sr-only">love</span> by <a href="https://twitter.com/snipeitapp" rel="noopener">@snipeitapp</a>.
+          <a target="_blank" href="https://snipeitapp.com" rel="noopener">Snipe-IT</a> es software libre, hecho con <i class="fas fa-heart" style="color: #a94442; font-size: 10px" aria-hidden="true"></i><span class="sr-only">cariño</span> por <a href="https://twitter.com/snipeitapp" rel="noopener">@snipeitapp</a>.
       </footer>
 
 

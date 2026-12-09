@@ -8,9 +8,9 @@
         'repair'             => 'Reparación',
         'maintenance'        => 'Mantenimiento',
         'upgrade'            => 'Mejora',
-        'calibration'        => 'Calibrar',
+        'calibration'        => 'Calibración',
         'software_support'   => 'Servicio de software',
-        'hardware_support'   => 'Servicio de software',
-        'configuration_change'   => 'Configuration Change',
-        'pat_test'           => 'PAT Test',
+        'hardware_support'   => 'Servicio de hardware',
+        'configuration_change'   => 'Cambio de configuración',
+        'pat_test'           => 'Prueba PAT',
     ];

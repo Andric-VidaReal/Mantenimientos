@@ -14,11 +14,11 @@
             <div class="panel-heading">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <h2>
-                        OAuth Clients
+                        Clientes OAuth
                     </h2>
 
                     <a class="action-link" @click="showCreateClientForm">
-                        Create New Client
+                        Crear cliente nuevo
                     </a>
                 </div>
             </div>
@@ -26,15 +26,15 @@
             <div class="panel-body">
                 <!-- Current Clients -->
                 <p class="m-b-none" v-if="clients.length === 0">
-                    You have not created any OAuth clients.
+                    No ha creado ningún cliente OAuth.
                 </p>
 
                 <table class="table table-borderless m-b-none" v-if="clients.length > 0">
                     <thead>
                         <tr>
-                            <th>Client ID</th>
-                            <th>Name</th>
-                            <th>Secret</th>
+                            <th>ID de cliente</th>
+                            <th>Nombre</th>
+                            <th>Secreto</th>
                             <th><span class="sr-only">Edit</span></th>
                             <th><span class="sr-only">Delete</span></th>
                         </tr>
@@ -76,7 +76,7 @@
             </div>
         </div>
 
-        <!-- Create Client Modal -->
+        <!-- Crear cliente Modal -->
         <div class="modal fade" id="modal-create-client" tabindex="-1" role="dialog">
             <div class="modal-dialog">
                 <div class="modal-content">
@@ -84,14 +84,14 @@
                         <button type="button " class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
 
                         <h2 class="modal-title">
-                            Create Client
+                            Crear cliente
                         </h2>
                     </div>
 
                     <div class="modal-body">
                         <!-- Form Errors -->
                         <div class="alert alert-danger" v-if="createForm.errors.length > 0">
-                            <p><strong>Whoops!</strong> Something went wrong!</p>
+                            <p><strong>¡Vaya!</strong> ¡Algo salió mal!</p>
                             <br>
                             <ul>
                                 <li v-for="error in createForm.errors">
@@ -100,32 +100,32 @@
                             </ul>
                         </div>
 
-                        <!-- Create Client Form -->
+                        <!-- Crear cliente Form -->
                         <form class="form-horizontal" role="form">
                             <!-- Name -->
                             <div class="form-group">
-                                <label class="col-md-3 control-label" for="create-client-name">Name</label>
+                                <label class="col-md-3 control-label" for="create-client-name">Nombre</label>
 
                                 <div class="col-md-7">
                                     <input id="create-client-name" type="text" aria-label="create-client-name" class="form-control"
                                                                 @keyup.enter="store" v-model="createForm.name">
 
                                     <span class="help-block">
-                                        Something your users will recognize and trust.
+                                        Un nombre que sus usuarios reconocerán y en el que confiarán.
                                     </span>
                                 </div>
                             </div>
 
-                            <!-- Redirect URL -->
+                            <!-- URL de redirección -->
                             <div class="form-group">
-                                <label class="col-md-3 control-label" for="redirect">Redirect URL</label>
+                                <label class="col-md-3 control-label" for="redirect">URL de redirección</label>
 
                                 <div class="col-md-7">
                                     <input type="text" class="form-control" aria-label="redirect" name="redirect"
                                                     @keyup.enter="store" v-model="createForm.redirect">
 
                                     <span class="help-block">
-                                        Your application's authorization callback URL.
+                                        URL de retorno de autorización de su aplicación.
                                     </span>
                                 </div>
                             </div>
@@ -134,7 +134,7 @@
 
                     <!-- Modal Actions -->
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
 
                         <button type="button" class="btn btn-primary" @click="store">
                             Create
@@ -144,7 +144,7 @@
             </div>
         </div>
 
-        <!-- Edit Client Modal -->
+        <!-- Editar cliente Modal -->
         <div class="modal fade" id="modal-edit-client" tabindex="-1" role="dialog">
             <div class="modal-dialog">
                 <div class="modal-content">
@@ -152,14 +152,14 @@
                         <button type="button " class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
 
                         <h4 class="modal-title">
-                            Edit Client
+                            Editar cliente
                         </h4>
                     </div>
 
                     <div class="modal-body">
                         <!-- Form Errors -->
                         <div class="alert alert-danger" v-if="editForm.errors.length > 0">
-                            <p><strong>Whoops!</strong> Something went wrong!</p>
+                            <p><strong>¡Vaya!</strong> ¡Algo salió mal!</p>
                             <br>
                             <ul>
                                 <li v-for="error in editForm.errors">
@@ -168,32 +168,32 @@
                             </ul>
                         </div>
 
-                        <!-- Edit Client Form -->
+                        <!-- Editar cliente Form -->
                         <form class="form-horizontal" role="form">
                             <!-- Name -->
                             <div class="form-group">
-                                <label class="col-md-3 control-label" for="edit-client-name">Name</label>
+                                <label class="col-md-3 control-label" for="edit-client-name">Nombre</label>
 
                                 <div class="col-md-7">
                                     <input id="edit-client-name" type="text" aria-label="edit-client-name" class="form-control"
                                                                 @keyup.enter="update" v-model="editForm.name">
 
                                     <span class="help-block">
-                                        Something your users will recognize and trust.
+                                        Un nombre que sus usuarios reconocerán y en el que confiarán.
                                     </span>
                                 </div>
                             </div>
 
-                            <!-- Redirect URL -->
+                            <!-- URL de redirección -->
                             <div class="form-group">
-                                <label class="col-md-3 control-label" for="redirect">Redirect URL</label>
+                                <label class="col-md-3 control-label" for="redirect">URL de redirección</label>
 
                                 <div class="col-md-7">
                                     <input type="text" class="form-control" name="redirect" aria-label="redirect"
                                                     @keyup.enter="update" v-model="editForm.redirect">
 
                                     <span class="help-block">
-                                        Your application's authorization callback URL.
+                                        URL de retorno de autorización de su aplicación.
                                     </span>
                                 </div>
                             </div>
@@ -202,10 +202,10 @@
 
                     <!-- Modal Actions -->
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
 
                         <button type="button" class="btn btn-primary" @click="update">
-                            Save Changes
+                            Guardar cambios
                         </button>
                     </div>
                 </div>
@@ -338,7 +338,7 @@
                         if (typeof response.data === 'object') {
                             form.errors = _.flatten(_.toArray(response.data));
                         } else {
-                            form.errors = ['Something went wrong. Please try again.'];
+                            form.errors = ['Algo salió mal. Inténtelo de nuevo.'];
                         }
                     });
             },

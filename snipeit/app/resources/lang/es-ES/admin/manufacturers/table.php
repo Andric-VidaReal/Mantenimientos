@@ -7,7 +7,7 @@ return array(
     'create'				=> 'Crear Fabricante',
     'id'   					=> 'ID',
     'name'      			=> 'Nombre',
-    'support_email'   		=> 'Email de soporte',
+    'support_email'   		=> 'Correo de soporte',
     'support_phone'   		=> 'Teléfono de soporte',
     'support_url'   		=> 'URL de soporte',
     'update'				=> 'Actualizar Fabricante',

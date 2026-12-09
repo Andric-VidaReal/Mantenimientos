@@ -265,7 +265,7 @@
                           <div class="col-md-9">
                               <div class="icheckbox disabled" id="email_user_div">
                                   {{ Form::checkbox('email_user', '1', Request::old('email_user'),['class' => 'minimal', 'disabled'=>true, 'id' => 'email_user_checkbox']) }}
-                                  Email this user their credentials?
+                                  {{ trans('admin/users/general.send_email_credentials') }}
 
                               </div>
                               <p class="help-block">
@@ -530,7 +530,7 @@
                             </div>
                                  @endif
                            @else
-                               <p>No groups have been created yet. Visit <code>Admin Settings > Permission Groups</code> to add one.</p>
+                               <p>Aún no se han creado grupos. Visite <code>Administración > Grupos de permisos</code> para crear uno.</p>
                            @endif
 
                               </div>

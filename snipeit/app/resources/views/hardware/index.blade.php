@@ -68,7 +68,7 @@
       <div class="box-body">
 
         {{-- Filtros simples: estado, empresa y ubicación --}}
-        <form method="GET" action="{{ route('hardware.index') }}" class="row" style="margin-bottom: 10px;">
+        <form method="GET" action="{{ route('hardware.index') }}" class="row asset-filters" style="margin-bottom: 10px;">
           @if (Request::has('status') && !Request::has('status_id'))
             <input type="hidden" name="status" value="{{ Request::get('status') }}">
           @endif
@@ -183,10 +183,13 @@
     margin: 2px;
   }
   .sticky-header-container { display: none !important; }
+  #assetsListingTable { display: block; width: 100% !important; }
+  #assetsListingTable colgroup { display: none !important; }
   #assetsListingTable thead { display: none; }
-  #assetsListingTable tbody { display: block; }
+  #assetsListingTable tbody { display: block; width: 100% !important; }
   #assetsListingTable tbody tr {
     display: block;
+    width: auto !important;
     position: relative;
     border: 1px solid #d2d6de;
     border-left: 4px solid #3c8dbc;

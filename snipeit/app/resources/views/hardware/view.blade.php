@@ -90,8 +90,8 @@
         @if (!$asset->model)
             <div class="col-md-12">
                 <div class="callout callout-danger">
-                    <h2>NO MODEL ASSOCIATED</h2>
-                        <p>This will break things in weird and horrible ways. Edit this asset now to assign it a model. </p>
+                    <h2>SIN MODELO ASOCIADO</h2>
+                        <p>Esto puede provocar errores inesperados. Edite este equipo ahora para asignarle un modelo. </p>
                 </div>
             </div>
         @endif
@@ -100,9 +100,9 @@
             <div class="col-md-12">
                 <div class="alert alert-danger">
                     <i class="fas fa-exclamation-triangle faa-pulse animated" aria-hidden="true"></i>
-                    <strong>WARNING: </strong>
-                    This asset has been deleted.
-                    You must restore it before you can assign it to someone.
+                    <strong>ADVERTENCIA: </strong>
+                    Este equipo ha sido eliminado.
+                    Debe restaurarlo antes de poder asignarlo a alguien.
                 </div>
             </div>
         @endif
@@ -880,7 +880,7 @@
                                     <div class="row">
                                         <div class="col-md-2">
                                             <strong>
-                                               Labels
+                                               {{ trans('general.labels') }}
                                             </strong>
                                         </div>
                                         <div class="col-md-6">

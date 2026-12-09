@@ -12,255 +12,255 @@ return [
     'Global' => [
         [
             'permission' => 'superuser',
-            'label'      => 'Super User',
-            'note'       => 'Determines whether the user has full access to all aspects of the admin. This setting overrides any more specific permissions throughout the system. ',
+            'label'      => 'Superusuario',
+            'note'       => 'Determina si el usuario tiene acceso completo a todas las funciones de administración. Esta opción prevalece sobre cualquier permiso más específico del sistema.',
             'display'    => true,
         ],
     ],
 
-    'Admin' => [
+    'Administración' => [
         [
             'permission' => 'admin',
             'label'      => '',
-            'note'       => 'Determines whether the user has access to most aspects of the admin. ',
+            'note'       => 'Determina si el usuario tiene acceso a la mayoría de las funciones de administración.',
             'display'    => true,
         ],
     ],
 
-    'CSV Import' => [
+    'Importación CSV' => [
         [
             'permission' => 'import',
             'label'      => '',
-            'note'       => 'This will allow users to import even if access to users, assets, etc is denied elsewhere.',
+            'note'       => 'Permite al usuario importar aunque el acceso a usuarios, equipos, etc. esté denegado en otras secciones.',
             'display'    => true,
         ],
     ],
 
-    'Reports' => [
+    'Informes' => [
         [
             'permission' => 'reports.view',
-            'label'      => 'View',
-            'note'       => 'Determines whether the user has the ability to view reports.',
+            'label'      => 'Ver',
+            'note'       => 'Determina si el usuario puede ver los informes.',
             'display'    => true,
         ],
     ],
 
-    'Assets' => [
+    'Equipos' => [
         [
             'permission' => 'assets.view',
-            'label'      => 'View ',
+            'label'      => 'Ver',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'assets.create',
-            'label'      => 'Create ',
+            'label'      => 'Crear',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'assets.edit',
-            'label'      => 'Edit  ',
+            'label'      => 'Editar',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'assets.delete',
-            'label'      => 'Delete ',
+            'label'      => 'Eliminar',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'assets.checkout',
-            'label'      => 'Checkout ',
+            'label'      => 'Asignar',
             'note'       => '',
             'display'    => false,
         ],
 
         [
             'permission' => 'assets.checkin',
-            'label'      => 'Checkin ',
+            'label'      => 'Devolver',
             'note'       => '',
             'display'    => true,
         ],
 
         [
             'permission' => 'assets.checkout',
-            'label'      => 'Checkout ',
+            'label'      => 'Asignar',
             'note'       => '',
             'display'    => true,
         ],
 
         [
             'permission' => 'assets.audit',
-            'label'      => 'Audit ',
-            'note'       => 'Allows the user to mark an asset as physically inventoried.',
+            'label'      => 'Auditar',
+            'note'       => 'Permite al usuario marcar un equipo como inventariado físicamente.',
             'display'    => true,
         ],
 
 
         [
             'permission' => 'assets.view.requestable',
-            'label'      => 'View Requestable Assets',
+            'label'      => 'Ver equipos solicitables',
             'note'       => '',
             'display'    => true,
         ],
 
     ],
 
-    'Accessories' => [
+    'Accesorios' => [
         [
             'permission' => 'accessories.view',
-            'label'      => 'View ',
+            'label'      => 'Ver',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'accessories.create',
-            'label'      => 'Create ',
+            'label'      => 'Crear',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'accessories.edit',
-            'label'      => 'Edit ',
+            'label'      => 'Editar',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'accessories.delete',
-            'label'      => 'Delete ',
+            'label'      => 'Eliminar',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'accessories.checkout',
-            'label'      => 'Checkout ',
+            'label'      => 'Asignar',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'accessories.checkin',
-            'label'      => 'Checkin ',
+            'label'      => 'Devolver',
             'note'       => '',
             'display'    => true,
         ],
     ],
 
-    'Consumables' => [
+    'Consumibles' => [
         [
             'permission' => 'consumables.view',
-            'label'      => 'View',
+            'label'      => 'Ver',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'consumables.create',
-            'label'      => 'Create ',
+            'label'      => 'Crear',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'consumables.edit',
-            'label'      => 'Edit ',
+            'label'      => 'Editar',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'consumables.delete',
-            'label'      => 'Delete ',
+            'label'      => 'Eliminar',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'consumables.checkout',
-            'label'      => 'Checkout ',
+            'label'      => 'Asignar',
             'note'       => '',
             'display'    => true,
         ],
     ],
 
 
-    'Licenses' => [
+    'Licencias' => [
         [
             'permission' => 'licenses.view',
-            'label'      => 'View',
+            'label'      => 'Ver',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'licenses.create',
-            'label'      => 'Create ',
+            'label'      => 'Crear',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'licenses.edit',
-            'label'      => 'Edit ',
+            'label'      => 'Editar',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'licenses.delete',
-            'label'      => 'Delete ',
+            'label'      => 'Eliminar',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'licenses.checkout',
-            'label'      => 'Checkout ',
+            'label'      => 'Asignar',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'licenses.keys',
-            'label'      => 'View License Keys',
+            'label'      => 'Ver claves de licencia',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'licenses.files',
-            'label'      => 'View and Modify License Files',
+            'label'      => 'Ver y modificar archivos de licencia',
             'note'       => '',
             'display'    => true,
         ],
     ],
 
 
-    'Components' => [
+    'Componentes' => [
         [
             'permission' => 'components.view',
-            'label'      => 'View',
+            'label'      => 'Ver',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'components.create',
-            'label'      => 'Create ',
+            'label'      => 'Crear',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'components.edit',
-            'label'      => 'Edit ',
+            'label'      => 'Editar',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'components.delete',
-            'label'      => 'Delete ',
+            'label'      => 'Eliminar',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'components.checkout',
-            'label'      => 'Checkout ',
+            'label'      => 'Asignar',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'components.checkin',
-            'label'      => 'Checkin ',
+            'label'      => 'Devolver',
             'note'       => '',
             'display'    => true,
         ],
@@ -270,325 +270,325 @@ return [
     'Kits' => [
         [
             'permission' => 'kits.view',
-            'label'      => 'View ',
-            'note'       => 'These are predefined kits that can be used to quickly checkout assets, licenses, etc.',
+            'label'      => 'Ver',
+            'note'       => 'Son kits predefinidos que permiten asignar rápidamente equipos, licencias, etc.',
             'display'    => true,
         ],
         [
             'permission' => 'kits.create',
-            'label'      => 'Create ',
+            'label'      => 'Crear',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'kits.edit',
-            'label'      => 'Edit  ',
+            'label'      => 'Editar',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'kits.delete',
-            'label'      => 'Delete ',
+            'label'      => 'Eliminar',
             'note'       => '',
             'display'    => true,
         ],
     ],
 
-    'Users' => [
+    'Usuarios' => [
         [
             'permission' => 'users.view',
-            'label'      => 'View ',
+            'label'      => 'Ver',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'users.create',
-            'label'      => 'Create Users',
+            'label'      => 'Crear usuarios',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'users.edit',
-            'label'      => 'Edit Users',
+            'label'      => 'Editar usuarios',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'users.delete',
-            'label'      => 'Delete Users',
+            'label'      => 'Eliminar usuarios',
             'note'       => '',
             'display'    => true,
         ],
 
     ],
 
-    'Models' => [
+    'Modelos' => [
         [
             'permission' => 'models.view',
-            'label'      => 'View ',
+            'label'      => 'Ver',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'models.create',
-            'label'      => 'Create ',
+            'label'      => 'Crear',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'models.edit',
-            'label'      => 'Edit  ',
+            'label'      => 'Editar',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'models.delete',
-            'label'      => 'Delete ',
+            'label'      => 'Eliminar',
             'note'       => '',
             'display'    => true,
         ],
 
     ],
 
-    'Categories' => [
+    'Categorías' => [
         [
             'permission' => 'categories.view',
-            'label'      => 'View ',
+            'label'      => 'Ver',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'categories.create',
-            'label'      => 'Create ',
+            'label'      => 'Crear',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'categories.edit',
-            'label'      => 'Edit  ',
+            'label'      => 'Editar',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'categories.delete',
-            'label'      => 'Delete ',
+            'label'      => 'Eliminar',
             'note'       => '',
             'display'    => true,
         ],
     ],
 
-    'Departments' => [
+    'Departamentos' => [
         [
             'permission' => 'departments.view',
-            'label'      => 'View ',
+            'label'      => 'Ver',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'departments.create',
-            'label'      => 'Create ',
+            'label'      => 'Crear',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'departments.edit',
-            'label'      => 'Edit  ',
+            'label'      => 'Editar',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'departments.delete',
-            'label'      => 'Delete ',
+            'label'      => 'Eliminar',
             'note'       => '',
             'display'    => true,
         ],
     ],
 
-    'Status Labels' => [
+    'Etiquetas de estado' => [
         [
             'permission' => 'statuslabels.view',
-            'label'      => 'View ',
+            'label'      => 'Ver',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'statuslabels.create',
-            'label'      => 'Create ',
+            'label'      => 'Crear',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'statuslabels.edit',
-            'label'      => 'Edit  ',
+            'label'      => 'Editar',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'statuslabels.delete',
-            'label'      => 'Delete ',
+            'label'      => 'Eliminar',
             'note'       => '',
             'display'    => true,
         ],
     ],
 
-    'Custom Fields' => [
+    'Campos personalizados' => [
         [
             'permission' => 'customfields.view',
-            'label'      => 'View',
+            'label'      => 'Ver',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'customfields.create',
-            'label'      => 'Create',
+            'label'      => 'Crear',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'customfields.edit',
-            'label'      => 'Edit',
+            'label'      => 'Editar',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'customfields.delete',
-            'label'      => 'Delete',
+            'label'      => 'Eliminar',
             'note'       => '',
             'display'    => true,
         ],
     ],
 
-    'Suppliers' => [
+    'Proveedores' => [
         [
             'permission' => 'suppliers.view',
-            'label'      => 'View ',
+            'label'      => 'Ver',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'suppliers.create',
-            'label'      => 'Create ',
+            'label'      => 'Crear',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'suppliers.edit',
-            'label'      => 'Edit  ',
+            'label'      => 'Editar',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'suppliers.delete',
-            'label'      => 'Delete ',
+            'label'      => 'Eliminar',
             'note'       => '',
             'display'    => true,
         ],
     ],
 
 
-    'Manufacturers' => [
+    'Fabricantes' => [
         [
             'permission' => 'manufacturers.view',
-            'label'      => 'View ',
+            'label'      => 'Ver',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'manufacturers.create',
-            'label'      => 'Create ',
+            'label'      => 'Crear',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'manufacturers.edit',
-            'label'      => 'Edit  ',
+            'label'      => 'Editar',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'manufacturers.delete',
-            'label'      => 'Delete ',
+            'label'      => 'Eliminar',
             'note'       => '',
             'display'    => true,
         ],
     ],
 
-    'Depreciations' => [
+    'Depreciaciones' => [
         [
             'permission' => 'depreciations.view',
-            'label'      => 'View ',
+            'label'      => 'Ver',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'depreciations.create',
-            'label'      => 'Create ',
+            'label'      => 'Crear',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'depreciations.edit',
-            'label'      => 'Edit  ',
+            'label'      => 'Editar',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'depreciations.delete',
-            'label'      => 'Delete ',
+            'label'      => 'Eliminar',
             'note'       => '',
             'display'    => true,
         ],
     ],
 
-    'Locations' => [
+    'Ubicaciones' => [
         [
             'permission' => 'locations.view',
-            'label'      => 'View ',
+            'label'      => 'Ver',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'locations.create',
-            'label'      => 'Create ',
+            'label'      => 'Crear',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'locations.edit',
-            'label'      => 'Edit  ',
+            'label'      => 'Editar',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'locations.delete',
-            'label'      => 'Delete ',
+            'label'      => 'Eliminar',
             'note'       => '',
             'display'    => true,
         ],
     ],
 
-    'Companies' => [
+    'Empresas' => [
         [
             'permission' => 'companies.view',
-            'label'      => 'View ',
+            'label'      => 'Ver',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'companies.create',
-            'label'      => 'Create ',
+            'label'      => 'Crear',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'companies.edit',
-            'label'      => 'Edit  ',
+            'label'      => 'Editar',
             'note'       => '',
             'display'    => true,
         ],
         [
             'permission' => 'companies.delete',
-            'label'      => 'Delete ',
+            'label'      => 'Eliminar',
             'note'       => '',
             'display'    => true,
         ],
@@ -597,32 +597,32 @@ return [
 
 
 
-    'Self' => [
+    'Propio' => [
         [
             'permission' => 'self.two_factor',
-            'label'      => 'Two-Factor Authentication',
-            'note'       => 'The user may disable/enable two-factor authentication themselves if two-factor is enabled and set to selective.',
+            'label'      => 'Autenticación de dos factores',
+            'note'       => 'El usuario puede activar o desactivar la autenticación de dos factores si está habilitada y configurada como selectiva.',
             'display'    => true,
         ],
 
         [
             'permission' => 'self.api',
-            'label'      => 'Create API Keys',
-            'note'       => 'The user create personal API keys to utilize the REST API.',
+            'label'      => 'Crear claves API',
+            'note'       => 'Permite al usuario crear claves API personales para usar la API REST.',
             'display'    => true,
         ],
 
         [
             'permission' => 'self.edit_location',
-            'label'      => 'Profile Edit Location',
-            'note'       => 'The user may update their own location in their profile. Note that this is not affected by any additional Users permissions you grant to this user or group.',
+            'label'      => 'Editar ubicación del perfil',
+            'note'       => 'El usuario puede actualizar su propia ubicación en su perfil. Esto no se ve afectado por los permisos adicionales de Usuarios que se concedan al usuario o al grupo.',
             'display'    => true,
         ],
 
         [
             'permission' => 'self.checkout_assets',
-            'label'      => 'Self-Checkout',
-            'note'       => 'This user may check out assets that are marked for self-checkout.',
+            'label'      => 'Autoasignación',
+            'note'       => 'Este usuario puede asignar equipos marcados para autoasignación.',
             'display'    => true,
         ],
 

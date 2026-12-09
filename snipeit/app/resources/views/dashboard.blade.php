@@ -28,13 +28,13 @@
 
 <div class="row">
   <!-- panel -->
-  <div class="col-lg-2 col-xs-6">
+  <div class="col-lg-2 col-md-4 col-sm-4 col-xs-6">
       <a href="{{ route('hardware.index') }}">
     <!-- small box -->
     <div class="small-box bg-teal">
       <div class="inner">
         <h3>{{ number_format(\App\Models\Asset::AssetsForShow()->count()) }}</h3>
-        <p>{{ strtolower(trans('general.assets')) }}</p>
+        <p>{{ trans('general.assets') }}</p>
       </div>
       <div class="icon" aria-hidden="true">
         <i class="fas fa-barcode" aria-hidden="true"></i>
@@ -46,13 +46,13 @@
       </a>
   </div><!-- ./col -->
 
-  <div class="col-lg-2 col-xs-6">
+  <div class="col-lg-2 col-md-4 col-sm-4 col-xs-6">
      <a href="{{ route('licenses.index') }}">
     <!-- small box -->
     <div class="small-box bg-maroon">
       <div class="inner">
         <h3>{{ number_format($counts['license']) }}</h3>
-        <p>{{ strtolower(trans('general.licenses')) }}</p>
+        <p>{{ trans('general.licenses') }}</p>
       </div>
       <div class="icon" aria-hidden="true">
         <i class="far fa-save"></i>
@@ -65,13 +65,13 @@
   </div><!-- ./col -->
 
 
-  <div class="col-lg-2 col-xs-6">
+  <div class="col-lg-2 col-md-4 col-sm-4 col-xs-6">
     <!-- small box -->
       <a href="{{ route('accessories.index') }}">
     <div class="small-box bg-orange">
       <div class="inner">
         <h3> {{ number_format($counts['accessory']) }}</h3>
-        <p>{{ strtolower(trans('general.accessories')) }}</p>
+        <p>{{ trans('general.accessories') }}</p>
       </div>
       <div class="icon" aria-hidden="true">
         <i class="far fa-keyboard"></i>
@@ -83,14 +83,14 @@
       </a>
   </div><!-- ./col -->
 
-  <div class="col-lg-2 col-xs-6">
+  <div class="col-lg-2 col-md-4 col-sm-4 col-xs-6">
     <!-- small box -->
 
       <a href="{{ route('consumables.index') }}">
     <div class="small-box bg-purple">
       <div class="inner">
         <h3> {{ number_format($counts['consumable']) }}</h3>
-        <p>{{ strtolower(trans('general.consumables')) }}</p>
+        <p>{{ trans('general.consumables') }}</p>
       </div>
       <div class="icon" aria-hidden="true">
         <i class="fas fa-tint"></i>
@@ -101,13 +101,13 @@
     </div>
   </div><!-- ./col -->
 
-  <div class="col-lg-2 col-xs-6">
+  <div class="col-lg-2 col-md-4 col-sm-4 col-xs-6">
     <a href="{{ route('components.index') }}">
    <!-- small box -->
    <div class="small-box bg-yellow">
      <div class="inner">
        <h3>{{ number_format($counts['component']) }}</h3>
-       <p>{{ strtolower(trans('general.components')) }}</p>
+       <p>{{ trans('general.components') }}</p>
      </div>
      <div class="icon" aria-hidden="true">
        <i class="far fa-hdd"></i>
@@ -119,13 +119,13 @@
     </a>
  </div><!-- ./col -->
 
- <div class="col-lg-2 col-xs-6">
+ <div class="col-lg-2 col-md-4 col-sm-4 col-xs-6">
     <a href="{{ route('users.index') }}">
    <!-- small box -->
    <div class="small-box bg-light-blue">
      <div class="inner">
        <h3>{{ number_format($counts['user']) }}</h3>
-       <p>{{ strtolower(trans('general.people')) }}</p>
+       <p>{{ trans('general.people') }}</p>
      </div>
      <div class="icon" aria-hidden="true">
        <i class="fas fa-users"></i>
@@ -364,7 +364,7 @@
                             <thead>
                             <tr>
                                 <th class="col-sm-3" data-visible="true" data-field="name" data-formatter="categoriesLinkFormatter" data-sortable="true">{{ trans('general.name') }}</th>
-                                <th class="col-sm-3" data-visible="true" data-field="category_type" data-sortable="true">
+                                <th class="col-sm-3" data-visible="true" data-field="category_type" data-formatter="categoryTypeFormatter" data-sortable="true">
                                     {{ trans('general.type') }}
                                 </th>
                                 <th class="col-sm-1" data-visible="true" data-field="assets_count" data-sortable="true">

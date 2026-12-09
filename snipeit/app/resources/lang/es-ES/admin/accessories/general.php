@@ -3,8 +3,8 @@
 return array(
     'accessory_category' 				=> 'Categoría de accesorio',
     'accessory_name'  					=> 'Nombre de accesorio',
-    'checkout'  							=> 'Checkout Accesorio',
-    'checkin'  							=> 'Checkin Accesorio',
+    'checkout'  							=> 'Asignar accesorio',
+    'checkin'  							=> 'Devolver accesorio',
     'create'  							=> 'Crear Accesorio',
     'edit'  							=> 'Editar Accesorio',
     'eula_text'							=> 'Categoría EULA',

@@ -2,7 +2,7 @@
 
 {{-- Page title --}}
 @section('title')
-    Update LDAP/AD Settings
+    Actualizar ajustes LDAP/AD
     @parent
 @stop
 

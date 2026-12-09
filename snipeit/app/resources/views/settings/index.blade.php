@@ -2,7 +2,7 @@
 
 {{-- Page title --}}
 @section('title')
-    {{ trans('general.admin') }}
+    Administración
 @parent
 @stop
 

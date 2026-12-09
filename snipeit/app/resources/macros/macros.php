@@ -199,11 +199,11 @@ Form::macro('two_factor_options', function ($name = 'two_factor_enabled', $selec
 
 Form::macro('customfield_elements', function ($name = 'customfield_elements', $selected = null, $class = null) {
     $formats = [
-        'text' => 'Text Box',
-        'listbox' => 'List Box',
-        'textarea' => 'Textarea (multi-line) ',
-        'checkbox' => 'Checkbox',
-        'radio' => 'Radio Buttons',
+        'text' => 'Cuadro de texto',
+        'listbox' => 'Lista desplegable',
+        'textarea' => 'Área de texto (varias líneas)',
+        'checkbox' => 'Casilla de verificación',
+        'radio' => 'Botones de opción',
     ];
 
     $select = '<select name="'.$name.'" class="'.$class.'" style="width: 100%" aria-label="'.$name.'">';
@@ -218,21 +218,21 @@ Form::macro('customfield_elements', function ($name = 'customfield_elements', $s
 
 Form::macro('skin', function ($name = 'skin', $selected = null, $class = null) {
     $formats = [
-        'blue' => 'Default Blue',
-        'blue-dark' => 'Blue (Dark Mode)',
-        'green' => 'Green Dark',
-        'green-dark' => 'Green (Dark Mode)',
-        'red' => 'Red Dark',
-        'red-dark' => 'Red (Dark Mode)',
-        'orange' => 'Orange Dark',
-        'orange-dark' => 'Orange (Dark Mode)',
-        'black' => 'Black',
-        'black-dark' => 'Black (Dark Mode)',
-        'purple' => 'Purple',
-        'purple-dark' => 'Purple (Dark Mode)',
-        'yellow' => 'Yellow',
-        'yellow-dark' => 'Yellow (Dark Mode)',
-        'contrast' => 'High Contrast',
+        'blue' => 'Azul predeterminado',
+        'blue-dark' => 'Azul (modo oscuro)',
+        'green' => 'Verde oscuro',
+        'green-dark' => 'Verde (modo oscuro)',
+        'red' => 'Rojo oscuro',
+        'red-dark' => 'Rojo (modo oscuro)',
+        'orange' => 'Naranja oscuro',
+        'orange-dark' => 'Naranja (modo oscuro)',
+        'black' => 'Negro',
+        'black-dark' => 'Negro (modo oscuro)',
+        'purple' => 'Morado',
+        'purple-dark' => 'Morado (modo oscuro)',
+        'yellow' => 'Amarillo',
+        'yellow-dark' => 'Amarillo (modo oscuro)',
+        'contrast' => 'Alto contraste',
     ];
 
     $select = '<select name="'.$name.'" class="'.$class.'" style="width: 250px" aria-label="'.$name.'">';
@@ -247,22 +247,22 @@ Form::macro('skin', function ($name = 'skin', $selected = null, $class = null) {
 
 Form::macro('user_skin', function ($name = 'skin', $selected = null, $class = null) {
     $formats = [
-        '' => 'Site Default',
-        'blue' => 'Default Blue',
-        'blue-dark' => 'Blue (Dark Mode)',
-        'green' => 'Green Dark',
-        'green-dark' => 'Green (Dark Mode)',
-        'red' => 'Red Dark',
-        'red-dark' => 'Red (Dark Mode)',
-        'orange' => 'Orange Dark',
-        'orange-dark' => 'Orange (Dark Mode)',
-        'black' => 'Black',
-        'black-dark' => 'Black (Dark Mode)',
-        'purple' => 'Purple',
-        'purple-dark' => 'Purple (Dark Mode)',
-        'yellow' => 'Yellow',
-        'yellow-dark' => 'Yellow (Dark Mode)',
-        'contrast' => 'High Contrast',
+        '' => 'Predeterminado del sitio',
+        'blue' => 'Azul predeterminado',
+        'blue-dark' => 'Azul (modo oscuro)',
+        'green' => 'Verde oscuro',
+        'green-dark' => 'Verde (modo oscuro)',
+        'red' => 'Rojo oscuro',
+        'red-dark' => 'Rojo (modo oscuro)',
+        'orange' => 'Naranja oscuro',
+        'orange-dark' => 'Naranja (modo oscuro)',
+        'black' => 'Negro',
+        'black-dark' => 'Negro (modo oscuro)',
+        'purple' => 'Morado',
+        'purple-dark' => 'Morado (modo oscuro)',
+        'yellow' => 'Amarillo',
+        'yellow-dark' => 'Amarillo (modo oscuro)',
+        'contrast' => 'Alto contraste',
     ];
 
     $select = '<select name="'.$name.'" class="'.$class.'" style="width: 250px">';

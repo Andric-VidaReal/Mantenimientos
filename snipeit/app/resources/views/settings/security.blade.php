@@ -80,7 +80,7 @@
 
                             </div>
                             <div class="col-md-9">
-                                <label for="pwd_secure_uncommon"><span class="sr-only">Prevent common insecure passwords</span>
+                                <label for="pwd_secure_uncommon"><span class="sr-only">Evitar contraseñas comunes inseguras</span>
                                 {{ Form::checkbox('pwd_secure_uncommon', '1', old('pwd_secure_uncommon', $setting->pwd_secure_uncommon),array('class' => 'minimal', 'aria-label'=>'pwd_secure_uncommon')) }}
                                     {{ trans('general.yes') }}
                                 </label>

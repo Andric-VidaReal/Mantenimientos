@@ -6,7 +6,7 @@
 
 {{-- Page title --}}
 @section('title')
-  {{ trans('admin/custom_fields/general.manage') }} {{ trans('admin/custom_fields/general.custom_fields') }}
+  {{ trans('admin/custom_fields/general.manage_custom_fields') }}
 @parent
 @stop
 

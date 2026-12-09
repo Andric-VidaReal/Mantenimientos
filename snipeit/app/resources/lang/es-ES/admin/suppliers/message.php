@@ -2,7 +2,7 @@
 
 return array(
 
-    'does_not_exist' => 'Proveedor does not exist.',
+    'does_not_exist' => 'El proveedor no existe.',
 
 
     'create' => array(

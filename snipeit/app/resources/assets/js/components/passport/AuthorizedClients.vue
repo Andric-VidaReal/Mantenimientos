@@ -12,15 +12,15 @@
     <div>
         <div v-if="tokens.length > 0">
             <div class="panel panel-default">
-                <h2 class="panel-heading">Authorized Applications</h2>
+                <h2 class="panel-heading">Aplicaciones autorizadas</h2>
 
                 <div class="panel-body">
                     <!-- Authorized Tokens -->
                     <table class="table table-borderless m-b-none">
                         <thead>
                             <tr>
-                                <th>Name</th>
-                                <th>Scopes</th>
+                                <th>Nombre</th>
+                                <th>Ámbitos</th>
                                 <th><span class="sr-only">Delete</span></th>
                             </tr>
                         </thead>

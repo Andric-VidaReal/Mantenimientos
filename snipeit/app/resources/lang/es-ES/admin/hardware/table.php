@@ -13,7 +13,7 @@ return [
     'dl_csv' 		=> 'Descargar CSV',
     'eol' 			=> 'EOL',
     'id'      		=> 'ID',
-    'location' 		=> 'Localización',
+    'location' 		=> 'Ubicación',
     'purchase_cost'	=> 'Costo',
     'purchase_date'	=> 'Comprado',
     'serial'   		=> 'N. Serie',

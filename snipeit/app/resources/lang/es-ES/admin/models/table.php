@@ -5,7 +5,7 @@ return array(
     'create'				=> 'Crear Modelo Equipo',
     'created_at' 			=> 'Creado el',
     'eol'	 				=> 'EOL',
-    'modelnumber'   		=> 'Modelo No.',
+    'modelnumber'   		=> 'N.º de modelo',
     'name'      			=> 'Nombre Modelo',
     'numassets' 			=> 'Equipos',
     'title'					=> 'Modelos Equipos',

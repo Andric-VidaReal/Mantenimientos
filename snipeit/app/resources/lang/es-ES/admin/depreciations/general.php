@@ -6,11 +6,10 @@ return [
     'asset_depreciations'  					=> 'Amortizaciones',
     'create'  					            => 'Crear Amortización',
     'depreciation_name'  					=> 'Nombre Amortización',
-    'depreciation_min'                      => 'Floor Value of Depreciation',
     'number_of_months'  					=> 'Meses',
     'update'  					            => 'Actualizar Amortización',
     'depreciation_min'                      => 'Valor mínimo después de la depreciación',
-    'no_depreciations_warning'               => '<strong>Warning: </strong>
-                      You do not currently have any depreciations set up.
-                      Please set up at least one depreciation to view the depreciation report.',
+    'no_depreciations_warning'               => '<strong>Advertencia: </strong>
+                      Actualmente no tiene ninguna amortización configurada.
+                      Configure al menos una amortización para ver el informe de amortizaciones.',
 ];

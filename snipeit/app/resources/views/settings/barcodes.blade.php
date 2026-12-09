@@ -115,7 +115,7 @@
                         <!-- Nuke barcode cache -->
                         <div class="form-group">
                             <div class="col-md-3">
-                                {{ Form::label('purge_barcodes', 'Purge Barcodes') }}
+                                {{ Form::label('purge_barcodes', 'Purgar códigos de barras') }}
                             </div>
                             <div class="col-md-9" id="purgebarcodesrow">
                                 <a class="btn btn-default btn-sm pull-left" id="purgebarcodes" style="margin-right: 10px;">

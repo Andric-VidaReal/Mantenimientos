@@ -17,14 +17,17 @@
             margin-bottom: 2px;
         }
         @media (max-width: 767px) {
+            .acts-table { display: block; width: 100% !important; }
             .acts-table thead {
                 display: none;
             }
+            .acts-table tbody { display: block; width: 100% !important; }
             .acts-table tbody tr {
                 display: block;
                 border: 1px solid #ddd;
+                border-left: 4px solid #3c8dbc;
                 border-radius: 6px;
-                margin-bottom: 10px;
+                margin-bottom: 12px;
                 padding: 8px 10px;
                 background: #fff;
             }

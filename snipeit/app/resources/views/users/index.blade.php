@@ -3,11 +3,10 @@
 @section('title')
 
     @if (request('status')=='deleted')
-        {{ trans('general.deleted') }}
+        Usuarios eliminados
     @else
-        {{ trans('general.current') }}
+        Usuarios
     @endif
-    {{ trans('general.users') }}
     @parent
 
 @stop

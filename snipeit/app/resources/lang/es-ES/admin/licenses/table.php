@@ -7,7 +7,7 @@ return array(
     'id'      			=> 'ID',
     'license_email'   	=> 'Email',
     'license_name'   	=> 'Licenciado a',
-    'purchase_date'   	=> 'Fecha Compra',
+    'purchase_date'   	=> 'Fecha de compra',
     'purchased'   		=> 'Comprada',
     'seats'   			=> 'Instalaciones',
     'hardware'   		=> 'Equipo',

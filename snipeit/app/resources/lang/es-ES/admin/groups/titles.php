@@ -2,15 +2,15 @@
 
 return [
     'about_groups_title'            => 'Acerca de los grupos',
-    'about_groups'                  => 'Los Grupos son usados para generar permisos de usuarios.',
-    'group_management' 	 	=> 'Gestión de Grupos',
+    'about_groups'                  => 'Los grupos se usan para generar permisos de usuarios.',
+    'group_management' 	 	=> 'Gestión de grupos',
     'create' 	 	 	    => 'Crear un grupo nuevo',
-    'update' 	 		        => 'Editar Grupo',
-    'group_name' 	 		=> 'Nombre de Grupo',
-    'group_admin' 	 		=> 'Admin Grupo',
+    'update' 	 		        => 'Editar grupo',
+    'group_name' 	 		=> 'Nombre del grupo',
+    'group_admin' 	 		=> 'Administrador del grupo',
     'allow' 	 			=> 'Permitir',
     'deny' 	 				=> 'Denegar',
-    'permission'            => 'Permission',
-    'grant'                 => 'Grant',
-    'no_permissions'        => 'This group has no permissions.'
+    'permission'            => 'Permiso',
+    'grant'                 => 'Conceder',
+    'no_permissions'        => 'Este grupo no tiene permisos.'
 ];

@@ -46,8 +46,8 @@
 
                           @else
                             <span class="text-danger text-bold">
-                      <i class="fas fa-exclamation-triangle"></i>This asset's model is invalid!
-                      The asset <a href="{{ route('hardware.edit', $asset->id) }}">should be edited</a> to correct this before attempting to check it in or out.</span>
+                      <i class="fas fa-exclamation-triangle"></i> ¡El modelo de este equipo no es válido!
+                      El equipo <a href="{{ route('hardware.edit', $asset->id) }}">debe editarse</a> para corregirlo antes de intentar devolverlo o asignarlo.</span>
                           @endif
                         </p>
                       </div>
@@ -73,7 +73,7 @@
                       </div>
                     </div>
 
-                  @include ('partials.forms.edit.location-select', ['translated_name' => trans('general.location'), 'fieldname' => 'location_id', 'help_text' => ($asset->defaultLoc) ? 'You can choose to check this asset in to a location other than the default location of '.$asset->defaultLoc->name.' if one is set.' : null])
+                  @include ('partials.forms.edit.location-select', ['translated_name' => trans('general.location'), 'fieldname' => 'location_id', 'help_text' => ($asset->defaultLoc) ? 'Puede devolverlo a una ubicación distinta de la predeterminada (' . $asset->defaultLoc->name . ') si es necesario.' : null])
 
                   <!-- Checkout/Checkin Date -->
                     <div class="form-group{{ $errors->has('checkin_at') ? ' has-error' : '' }}">

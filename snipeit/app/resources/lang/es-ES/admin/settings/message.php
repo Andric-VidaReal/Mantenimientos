@@ -11,33 +11,33 @@ return [
         'file_deleted'          => 'El archivo de respaldo fue eliminado satisfactoriamente. ',
         'generated'             => 'Un nuevo archivo de respaldo fue creado satisfactoriamente.',
         'file_not_found'        => 'El archivo de respaldo no se ha encontrado en el servidor.',
-        'restore_warning'       => 'Yes, restore it. I acknowledge that this will overwrite any existing data currently in the database. This will also log out all of your existing users (including you).',
-        'restore_confirm'       => 'Are you sure you wish to restore your database from :filename?'
+        'restore_warning'       => 'Sí, restaurar. Reconozco que esto sobrescribirá todos los datos existentes en la base de datos y cerrará la sesión de todos los usuarios actuales (incluido yo).',
+        'restore_confirm'       => '¿Seguro que desea restaurar su base de datos desde :filename?'
     ],
     'purge' => [
         'error'     => 'Ha ocurrido un error mientras se realizaba el purgado. ',
-        'validation_failed'     => 'Su confirmación de purga es incorrecta. Por favor, escriba la palabra "Borrar" en el cuadro de confirmación.',
+        'validation_failed'     => 'Su confirmación de purga es incorrecta. Por favor, escriba la palabra "DELETE" en el cuadro de confirmación.',
         'success'               => 'Registros eliminados correctamente purgados.',
     ],
     'mail' => [
-        'sending' => 'Sending Test Email...',
-        'success' => 'Mail sent!',
-        'error' => 'Mail could not be sent.',
-        'additional' => 'No additional error message provided. Check your mail settings and your app log.'
+        'sending' => 'Enviando correo de prueba...',
+        'success' => '¡Correo enviado!',
+        'error' => 'No se pudo enviar el correo.',
+        'additional' => 'No se proporcionó ningún mensaje de error adicional. Revise su configuración de correo y el registro de la aplicación.'
     ],
     'ldap' => [
-        'testing' => 'Testing LDAP Connection, Binding & Query ...',
-        '500' => '500 Server Error. Please check your server logs for more information.',
-        'error' => 'Something went wrong :(',
-        'sync_success' => 'A sample of 10 users returned from the LDAP server based on your settings:',
-        'testing_authentication' => 'Testing LDAP Authentication...',
-        'authentication_success' => 'User authenticated against LDAP successfully!'
+        'testing' => 'Probando conexión, enlace y consulta LDAP...',
+        '500' => 'Error 500 del servidor. Consulte los registros del servidor para más información.',
+        'error' => 'Algo salió mal :(',
+        'sync_success' => 'Muestra de 10 usuarios devueltos por el servidor LDAP según su configuración:',
+        'testing_authentication' => 'Probando autenticación LDAP...',
+        'authentication_success' => '¡Usuario autenticado correctamente contra LDAP!'
     ],
     'slack' => [
-        'sending' => 'Sending Slack test message...',
-        'success_pt1' => 'Success! Check the ',
-        'success_pt2' => ' channel for your test message, and be sure to click SAVE below to store your settings.',
-        '500' => '500 Server Error.',
-        'error' => 'Something went wrong.',
+        'sending' => 'Enviando mensaje de prueba a Slack...',
+        'success_pt1' => '¡Correcto! Revise el ',
+        'success_pt2' => ' canal para su mensaje de prueba y asegúrese de pulsar GUARDAR abajo para almacenar su configuración.',
+        '500' => 'Error 500 del servidor.',
+        'error' => 'Algo salió mal.',
     ]
 ];

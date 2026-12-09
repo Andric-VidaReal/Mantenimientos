@@ -41,6 +41,7 @@ class CategoryPresenter extends Presenter
                 'sortable' => true,
                 'title' => trans('general.type'),
                 'visible' => true,
+                'formatter' => 'categoryTypeFormatter',
             ], [
                 'field' => 'item_count',
                 'searchable' => false,
@@ -59,7 +60,7 @@ class CategoryPresenter extends Presenter
                 'searchable' => false,
                 'sortable' => true,
                 'class' => 'css-envelope',
-                'title' => 'Send Email',
+                'title' => 'Enviar correo',
                 'visible' => true,
                 'formatter' => 'trueFalseFormatter',
             ], [
@@ -75,6 +76,7 @@ class CategoryPresenter extends Presenter
                 'sortable' => false,
                 'switchable' => false,
                 'title' => trans('table.actions'),
+                'formatter' => 'categoriesActionsFormatter',
             ],[
                 "field" => "use_default_eula",
                 "searchable" => false,
@@ -82,19 +84,6 @@ class CategoryPresenter extends Presenter
                 "title" => trans('admin/categories/general.use_default_eula_column'),
                 'visible' => true,
                 "formatter" => 'trueFalseFormatter',
-            ],[
-                "field" => "checkin_email",
-                "searchable" => false,
-                "sortable" => true,
-                "class" => 'css-envelope',
-                "title" => 'Send Email',
-                "visible" => true,
-                "formatter" => 'trueFalseFormatter',
-            ],[
-                "field" => "require_acceptance",
-                "searchable" => false,
-                "sortable" => true,
-                'formatter' => 'categoriesActionsFormatter',
             ],
             [
                 'field' => 'created_at',

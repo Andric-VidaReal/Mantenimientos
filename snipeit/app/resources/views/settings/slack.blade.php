@@ -103,7 +103,7 @@
 
                         <div class="form-group" id="slacktestcontainer" style="display: none">
                             <div class="col-md-2">
-                                {{ Form::label('test_slack', 'Test Slack') }}
+                                {{ Form::label('test_slack', 'Probar Slack') }}
                             </div>
                             <div class="col-md-10" id="slacktestrow">
                                 <a class="btn btn-default btn-sm pull-left" id="slacktest" style="margin-right: 10px;">{!! trans('admin/settings/general.slack_test') !!}</a>

@@ -179,6 +179,7 @@ $ajustes->audit_interval = 12;
 $ajustes->audit_warning_days = 30;
 $ajustes->alerts_enabled = 1;
 $ajustes->two_factor_enabled = 1;
+$ajustes->date_display_format = 'd/m/Y';
 
 if (! $ajustes->alert_email) {
     $ajustes->alert_email = $admin->email;
@@ -190,25 +191,33 @@ aviso('Ajustes: auditoría cada 12 meses, aviso 30 días antes, alertas y 2FA op
 // ---------------------------------------------------------------------------
 // Campo personalizado de MAC (solo equipos conectados a red).
 // ---------------------------------------------------------------------------
-$fieldset = CustomFieldset::where('name', 'Asset with MAC Address')->first();
+$fieldset = CustomFieldset::whereIn('name', ['Asset with MAC Address', 'Equipos con MAC'])->first();
 
 if (! $fieldset) {
     $fieldset = new CustomFieldset();
-    $fieldset->name = 'Asset with MAC Address';
+    $fieldset->name = 'Equipos con MAC';
     $fieldset->save();
-    aviso('Conjunto de campos creado: Asset with MAC Address');
+    aviso('Conjunto de campos creado: Equipos con MAC');
+} elseif ($fieldset->name !== 'Equipos con MAC') {
+    $fieldset->name = 'Equipos con MAC';
+    $fieldset->save();
+    aviso('Conjunto de campos renombrado: Equipos con MAC');
 }
 
-$campoMac = CustomField::where('name', 'MAC Address')->first();
+$campoMac = CustomField::whereIn('name', ['MAC Address', 'Dirección MAC'])->first();
 
 if (! $campoMac) {
     $campoMac = new CustomField();
-    $campoMac->name = 'MAC Address';
+    $campoMac->name = 'Dirección MAC';
     $campoMac->element = 'text';
     $campoMac->format = 'regex:/^[a-fA-F0-9]{2}:[a-fA-F0-9]{2}:[a-fA-F0-9]{2}:[a-fA-F0-9]{2}:[a-fA-F0-9]{2}:[a-fA-F0-9]{2}$/';
     $campoMac->user_id = $admin->id;
     $campoMac->save();
-    aviso('Campo creado: MAC Address');
+    aviso('Campo creado: Dirección MAC');
+} elseif ($campoMac->name !== 'Dirección MAC') {
+    $campoMac->name = 'Dirección MAC';
+    $campoMac->save();
+    aviso('Campo renombrado: Dirección MAC');
 }
 
 if (! DB::table('custom_field_custom_fieldset')

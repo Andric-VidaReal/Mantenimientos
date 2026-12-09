@@ -16,7 +16,7 @@
                     <div class="text-right" style="display: flex; justify-content: space-between; align-items: center;">
 
                         <a class="btn btn-info btn-sm action-link pull-right" @click="showCreateTokenForm">
-                            Create New Token
+                            Crear token nuevo
                         </a>
                     </div>
                 </div>
@@ -24,10 +24,10 @@
                 <div class="panel-body">
                     <!-- No Tokens Notice -->
                     <p class="m-b-none" v-if="tokens.length === 0">
-                        You have not created any personal access tokens.
+                        No ha creado ningún token de acceso personal.
                     </p>
 
-                    <!-- Personal Access Tokens -->
+                    <!-- Tokens de acceso personales -->
                     <table class="table table-borderless m-b-none" v-if="tokens.length > 0">
                         <thead>
                             <tr>
@@ -66,7 +66,7 @@
             </div>
         </div>
 
-        <!-- Create Token Modal -->
+        <!-- Crear token Modal -->
         <div class="modal fade" id="modal-create-token" tabindex="-1" role="dialog">
             <div class="modal-dialog">
                 <div class="modal-content">
@@ -74,14 +74,14 @@
                         <button type="button " class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
 
                         <h4 class="modal-title">
-                            Create Token
+                            Crear token
                         </h4>
                     </div>
 
                     <div class="modal-body">
                         <!-- Form Errors -->
                         <div class="alert alert-danger" v-if="form.errors.length > 0">
-                            <p><strong>Whoops!</strong> Something went wrong!</p>
+                            <p><strong>¡Vaya!</strong> ¡Algo salió mal!</p>
                             <br>
                             <ul>
                                 <li v-for="error in form.errors">
@@ -90,11 +90,11 @@
                             </ul>
                         </div>
 
-                        <!-- Create Token Form -->
+                        <!-- Crear token Form -->
                         <form class="form-horizontal" role="form" @submit.prevent="store">
                             <!-- Name -->
                             <div class="form-group">
-                                <label class="col-md-4 control-label" for="name">Name</label>
+                                <label class="col-md-4 control-label" for="name">Nombre</label>
 
                                 <div class="col-md-6">
                                     <input id="create-token-name" type="text" aria-label="name" class="form-control" name="name" v-model="form.name">
@@ -103,7 +103,7 @@
 
                             <!-- Scopes -->
                             <div class="form-group" v-if="scopes.length > 0">
-                                <label class="col-md-4 control-label">Scopes</label>
+                                <label class="col-md-4 control-label">Ámbitos</label>
 
                                 <div class="col-md-6">
                                     <div v-for="scope in scopes">
@@ -124,7 +124,7 @@
 
                     <!-- Modal Actions -->
                     <div class="modal-footer">
-                        <button type="button" class="btn primary" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn primary" data-dismiss="modal">Cerrar</button>
 
                         <button type="button" class="btn btn-primary" @click="store">
                             Create
@@ -142,14 +142,14 @@
                         <button type="button " class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
 
                         <h4 class="modal-title">
-                            Personal Access Token
+                            Token de acceso personal
                         </h4>
                     </div>
 
                     <div class="modal-body">
                         <p>
-                            Here is your new personal access token. This is the only time it will be shown so don't lose it!
-                            You may now use this token to make API requests.
+                            Este es su nuevo token de acceso personal. Solo se mostrará esta vez, ¡no lo pierda!
+                            Ya puede usar este token para realizar solicitudes a la API.
                         </p>
 
                         <pre><code>{{ accessToken }}</code></pre>
@@ -157,7 +157,7 @@
 
                     <!-- Modal Actions -->
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
                     </div>
                 </div>
             </div>
@@ -263,7 +263,7 @@
                                 this.form.errors = _.flatten(_.toArray(response.data));
                             } else {
                             console.dir(this.form);
-                                this.form.errors = ['Something went wrong. Please try again.'];
+                                this.form.errors = ['Algo salió mal. Inténtelo de nuevo.'];
                             }
                         });
             },

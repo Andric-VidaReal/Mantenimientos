@@ -2,8 +2,8 @@
 
 return array(
     'component_name'                  => 'Nombre de Componente',
-    'checkin'                             => 'Checkin Componente',
-    'checkout'                             => 'Checkout Componente',
+    'checkin'                             => 'Devolver componente',
+    'checkout'                             => 'Asignar componente',
     'cost'				=> 'Costo de compra',
     'create'                             => 'Crear componente',
     'edit'                             => 'Editar componente',

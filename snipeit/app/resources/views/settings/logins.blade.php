@@ -2,7 +2,7 @@
 
 {{-- Page title --}}
 @section('title')
-    Attempted Logins
+    Intentos de inicio de sesión
     @parent
 @stop
 
