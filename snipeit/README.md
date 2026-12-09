@@ -27,7 +27,7 @@ Para cerrarlo: doble clic en **`detener-snipeit.bat`**.
 | `admin` | `VidaReal2026!` | Administrador (respaldo) |
 
 Puedes entrar con el usuario o con el correo `andric@vidareal.tv`.
-Cambia las contraseñas en **Administrador → Mi cuenta** cuando quieras.
+Cambia las contraseñas desde el menú de tu usuario → **Mi cuenta** cuando quieras.
 
 ## Qué incluye ya
 
@@ -54,8 +54,25 @@ Cambia las contraseñas en **Administrador → Mi cuenta** cuando quieras.
   - Catálogos: 3 empresas, 5 localizaciones, 5 departamentos, 6 fabricantes,
     5 proveedores, 5 depreciaciones y 9 categorías.
 
-Todo lo demás (menús, formularios, validaciones, reportes, exportación CSV,
-importación, etiquetas, API REST) es exactamente el código original de Snipe-IT.
+Sobre esa base se mantienen todas las funciones del Snipe-IT original (menús,
+formularios, validaciones, reportes, exportación CSV, importación, etiquetas y
+API REST). Los cambios de esta copia son de idioma, estilo y los añadidos
+locales descritos aquí; no se eliminó ninguna función.
+
+## Roles y permisos
+
+Se crearon cinco roles para repartir el trabajo sin dar acceso total a todos:
+
+| Rol | Para qué sirve | Usuarios de ejemplo |
+|---|---|---|
+| `Superadmins` | Control total del sistema | `andric`, `admin` |
+| `Técnicos` | Equipos, mantenimientos y auditorías | `cmendez` |
+| `Almacén` | Altas, asignaciones y devoluciones | (sin usuario por defecto) |
+| `Colaboradores` | Ver su material y solicitar equipos | `mlopez`, `agarcia`, `jramirez` |
+| `Consulta` | Solo lectura de informes y listados | `lfernandez` |
+
+Los permisos de cada rol se ajustan en **Administración → Grupos**. Los usuarios
+de ejemplo tienen contraseña **`VidaReal2026!`**.
 
 ## Usuarios de ejemplo
 
@@ -74,10 +91,26 @@ Si quieres volver a generar los datos de ejemplo (por ejemplo, después de
 borrarlos), ejecuta:
 
 ```powershell
-C:\xampp\php\php.exe C:\Users\PC-vidareal\Documents\SnipeIT\crear-datos-ejemplo.php
+C:\xampp\php\php.exe C:\Users\PC-vidareal\Documents\Mantenimientos\snipeit\crear-datos-ejemplo.php
 ```
 
 El script es seguro de volver a ejecutar: reutiliza lo que ya exista.
+
+## Automatización, correo y copias de seguridad
+
+- **Tarea `SnipeIT Scheduler`**: queda activa en Windows y ejecuta cada minuto las
+  tareas de Snipe-IT. Cada día revisa inventario bajo, licencias y garantías por
+  vencer, devoluciones esperadas y auditorías próximas; cada domingo genera un
+  respaldo automático. También limpia tokens de restablecimiento caducados.
+- **Correo local con Mailpit**: los avisos se envían a la bandeja local
+  **http://localhost:8025** y no salen a Internet. Mailpit arranca solo con
+  `iniciar-snipeit.bat`; la tarea programada también lo inicia si hace falta.
+- **Copias de seguridad**: desde **Administración → Copias de seguridad** puedes
+  generar, descargar y restaurar archivos `.zip`. Los respaldos se guardan en
+  `app\storage\app\backups` y el respaldo semanal se conserva ahí.
+- **Ajustes reproducibles**: `configurar-snipeit.php` vuelve a aplicar idioma,
+  roles, auditorías, campo MAC y demás configuración sobre una base existente.
+  Es idempotente: se puede ejecutar varias veces sin duplicar datos.
 
 ## Actas de entrega con DPI y firma digital
 
@@ -137,15 +170,19 @@ ficha.
 ## Dónde está todo
 
 ```
-C:\Users\PC-vidareal\Documents\SnipeIT\
-  app\                  Código de Snipe-IT 6.0.12
-  app\.env              Configuración (base de datos, idioma, URL)
-  app\storage\          Archivos subidos y registros (logs)
-  iniciar-snipeit.bat   Arranca MariaDB + Snipe-IT
-  detener-snipeit.bat   Apaga Snipe-IT
-  permitir-firewall.bat Abre el puerto 8000 para el teléfono
-  crear-datos-ejemplo.php  Vuelve a crear los datos de ejemplo
-  servidor.log          Salida del servidor local
+C:\Users\PC-vidareal\Documents\Mantenimientos\
+  snipeit\
+    app\                    Código de Snipe-IT 6.0.12
+    app\.env                Configuración (base de datos, idioma, URL)
+    app\storage\            Archivos subidos, respaldos y registros (logs)
+    iniciar-snipeit.bat     Arranca MariaDB + Mailpit + Snipe-IT
+    detener-snipeit.bat     Apaga Snipe-IT
+    permitir-firewall.bat   Abre el puerto 8000 para el teléfono
+    scheduler.bat           Ejecuta las tareas programadas de Snipe-IT
+    configurar-snipeit.php  Reaplica la configuración y los roles
+    crear-datos-ejemplo.php Vuelve a crear los datos de ejemplo
+    tools\mailpit\          Bandeja de correo local
+    servidor.log            Salida del servidor local
 ```
 
 La base de datos vive en **MariaDB de XAMPP** (`C:\xampp\mysql\data\snipeit`).
@@ -155,18 +192,18 @@ La base de datos vive en **MariaDB de XAMPP** (`C:\xampp\mysql\data\snipeit`).
 Con el sistema detenido, respalda la base así:
 
 ```powershell
-C:\xampp\mysql\bin\mysqldump.exe -u root snipeit > "C:\Users\PC-vidareal\Documents\SnipeIT\respaldo-snipeit.sql"
+C:\xampp\mysql\bin\mysqldump.exe -u root snipeit > "C:\Users\PC-vidareal\Documents\Mantenimientos\snipeit\respaldo-snipeit.sql"
 ```
 
 Para restaurarla (sobre una base vacía):
 
 ```powershell
-C:\xampp\mysql\bin\mysql.exe -u root snipeit < "C:\Users\PC-vidareal\Documents\SnipeIT\respaldo-snipeit.sql"
+C:\xampp\mysql\bin\mysql.exe -u root snipeit < "C:\Users\PC-vidareal\Documents\Mantenimientos\snipeit\respaldo-snipeit.sql"
 ```
 
 También puedes copiar la carpeta `app\storage\app` (archivos y fotos adjuntas).
 
-Desde **Administrador → Copias de seguridad** puedes generar, descargar y
+Desde **Administración → Copias de seguridad** puedes generar, descargar y
 restaurar respaldos `.zip` sin detener el sistema. Para que esto funcione en
 Windows se añadieron dos ajustes mínimos al código original (no cambian nada
 visible): se pasa el entorno de Windows a los procesos hijos y se reconoce
@@ -174,10 +211,15 @@ visible): se pasa el entorno de Windows a los procesos hijos y se reconoce
 
 ## Configuración
 
-- **Nombre del sitio, logo, colores:** Administrador → Personalización (Branding).
-- **Idioma, moneda, formato de fecha, filas por página:** Administrador → Configuración general.
-- **Correo:** en `.env`, hoy está en `MAIL_DRIVER=log` (no envía correos; los escribe en el log).
-  Para correo real, cambia `MAIL_DRIVER=smtp` y pon los datos del servidor.
+- **Nombre del sitio, logo, colores:** Administración → Personalización (Branding).
+- **Idioma, moneda, formato de fecha, filas por página:** Administración → Configuración general.
+  La copia está en **español (es-ES)**, moneda **GTQ** y fecha **d/m/Y**.
+- **Correo:** `.env` usa `MAIL_DRIVER=smtp` contra `127.0.0.1:1025` (Mailpit).
+  Los avisos se ven en **http://localhost:8025**. Para enviar correo real, cambia
+  los datos SMTP del `.env` por los de tu proveedor.
+- **Auditorías:** cada 12 meses, con aviso 30 días antes y próxima fecha calculada
+  en cada equipo.
+- **Campo MAC:** disponible como **Dirección MAC** en los modelos de equipo.
 
 ## Notas técnicas
 
@@ -189,7 +231,15 @@ visible): se pasa el entorno de Windows a los procesos hijos y se reconoce
   con `iniciar-snipeit.bat`.
 - Uso local: la base escucha solo en `127.0.0.1` y el usuario `root` no tiene contraseña.
   No expongas este equipo a internet sin cambiar eso.
-- Probado de punta a punta: usuarios, equipos (alta, clonado, auditoría,
+- La tarea `SnipeIT Scheduler` corre con la sesión de Windows iniciada y se pone
+  al día si el equipo estaba apagado. Se puede ver o desactivar en el Programador
+  de tareas de Windows.
+- El Firewall ya tiene permiso de entrada para `php.exe` en el perfil de red
+  actual (Público). Si un teléfono no abre la dirección, ejecuta
+  **`permitir-firewall.bat`** una vez y acepta el permiso de administrador.
+- El idioma de la aplicación y de todos los usuarios se fija en **es-ES**; el
+  formato de fecha es **d/m/Y** y el campo **Dirección MAC** está en español.
+- Probado de punta a punta: inicio y cierre de sesión, usuarios, equipos (alta, clonado, auditoría,
   borrado/restauración, acciones en masa), licencias, accesorios, consumibles,
   componentes, mantenimientos, kits, campos personalizados, importación CSV,
   etiquetas, informes, exportaciones, API REST, copias de seguridad y

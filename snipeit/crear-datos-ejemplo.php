@@ -2,7 +2,7 @@
 
 /**
  * Crea datos de ejemplo coherentes en la instalación local de Snipe-IT.
- * Ejecutar desde C:\Users\PC-vidareal\Documents\SnipeIT con:
+ * Ejecutar desde C:\Users\PC-vidareal\Documents\Mantenimientos\snipeit con:
  *   C:\xampp\php\php.exe crear-datos-ejemplo.php
  *
  * Es seguro volver a ejecutarlo: reutiliza los registros que ya existan.

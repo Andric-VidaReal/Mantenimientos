@@ -65,7 +65,7 @@ return [
     'license_expiring_alert' => 'Hay :count licencia que expira en los próximos :threshold días. | Hay :count licencias que expiran en los próximos :threshold días.',
     'to_reset' => 'Para restaurar tu contraseña de :web, rellena este formulario:',
     'type' => 'Tipo',
-    'upcoming-audits' => 'Hay :count activo que se está preparando para auditoría dentro de :threshold days.|Hay :count activos que se están preparando para auditoría en :threshold days.',
+    'upcoming-audits' => 'Hay :count equipo que se está preparando para auditoría dentro de :threshold días.|Hay :count equipos que se están preparando para auditoría en :threshold días.',
     'user' => 'Usuario',
     'username' => 'Nombre de usuario',
     'welcome' => 'Bienvenido, :name',

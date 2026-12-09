@@ -180,13 +180,21 @@ $ajustes->audit_warning_days = 30;
 $ajustes->alerts_enabled = 1;
 $ajustes->two_factor_enabled = 1;
 $ajustes->date_display_format = 'd/m/Y';
+$ajustes->locale = 'es-ES';
 
 if (! $ajustes->alert_email) {
     $ajustes->alert_email = $admin->email;
 }
 
 $ajustes->save();
-aviso('Ajustes: auditoría cada 12 meses, aviso 30 días antes, alertas y 2FA opcional.');
+aviso('Ajustes: idioma español, auditoría cada 12 meses, aviso 30 días antes, alertas y 2FA opcional.');
+
+// Unifica el idioma de todos los usuarios en español de España (es-ES).
+foreach (User::where('locale', '<>', 'es-ES')->orWhereNull('locale')->get() as $usuario) {
+    $usuario->locale = 'es-ES';
+    $usuario->save();
+    aviso("Idioma actualizado: {$usuario->username} -> es-ES");
+}
 
 // ---------------------------------------------------------------------------
 // Campo personalizado de MAC (solo equipos conectados a red).
